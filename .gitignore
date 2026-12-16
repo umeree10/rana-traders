@@ -1,0 +1,18 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables and local SQLite database
+.env
+database/*.db
+database/*.db-journal
+database/*.db-wal
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vercel/

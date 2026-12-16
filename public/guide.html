@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Appliance Buying Guide — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Smart Buying Guide</span></div>
+      <h1 class="page-title">Smart Appliance Buying Guide</h1>
+      <p style="margin:6px 0 0;color:var(--ink-soft)">Answer 4 quick questions and we'll recommend the best-matching appliances with clear reasons why they fit your home.</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <section class="guide-shell">
+      <form id="buying-guide-form">
+        <h3 style="margin:0 0 4px">1. What appliance are you looking for?</h3>
+        <div class="guide-options" id="guide-cat-options">
+          <button type="button" class="guide-choice selected" data-group="category" data-val="air-conditioners">
+            <strong>Air Conditioner</strong><span>T3 &amp; DC Inverter ACs</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="category" data-val="refrigerators">
+            <strong>Refrigerator</strong><span>Glass Door &amp; Side-by-Side</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="category" data-val="led-tvs">
+            <strong>LED / QLED TV</strong><span>4K UHD Smart TVs</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="category" data-val="washing-machines">
+            <strong>Washing Machine</strong><span>Front &amp; Top Load</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="category" data-val="kitchen-appliances">
+            <strong>Kitchen &amp; Microwave</strong><span>Microwaves &amp; Ovens</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="category" data-val="any">
+            <strong>Show Everything</strong><span>Any available appliance</span>
+          </button>
+        </div>
+
+        <h3 style="margin:0 0 4px">2. Room or Household Size?</h3>
+        <div class="guide-options">
+          <button type="button" class="guide-choice" data-group="room_size" data-val="Small">
+            <strong>Small Room / Couple</strong><span>Up to 140 sq.ft • 1–2 people</span>
+          </button>
+          <button type="button" class="guide-choice selected" data-group="room_size" data-val="Medium">
+            <strong>Medium Room / Family</strong><span>140–220 sq.ft • 3–5 people</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="room_size" data-val="Large">
+            <strong>Large Lounge / Joint Family</strong><span>220+ sq.ft • 6+ people</span>
+          </button>
+          <button type="button" class="guide-choice" data-group="room_size" data-val="any">
+            <strong>Not Sure</strong><span>Any capacity</span>
+          </button>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:22px">
+          <div class="form-group">
+            <label for="guide-budget">3. Maximum Budget (PKR)</label>
+            <select class="select" id="guide-budget">
+              <option value="">Flexible / Any Budget</option>
+              <option value="50000">Up to Rs. 50,000</option>
+              <option value="100000">Up to Rs. 100,000</option>
+              <option value="150000">Up to Rs. 150,000</option>
+              <option value="185000" selected>Up to Rs. 185,000</option>
+              <option value="250000">Up to Rs. 250,000</option>
+              <option value="350000">Up to Rs. 350,000</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="guide-brand">4. Preferred Brand (Optional)</label>
+            <select class="select" id="guide-brand">
+              <option value="any">No Preference (Best Match)</option>
+              <option value="Haier">Haier</option>
+              <option value="Dawlance">Dawlance</option>
+              <option value="Gree">Gree</option>
+              <option value="TCL">TCL</option>
+              <option value="Samsung">Samsung</option>
+              <option value="Orient">Orient</option>
+              <option value="Kenwood">Kenwood</option>
+              <option value="Philips">Philips</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Find My Recommended Appliances &rarr;</button>
+      </form>
+    </section>
+
+    <section id="guide-results-wrap" style="margin-bottom:64px"></section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/guide.js"></script>
+</body>
+</html>

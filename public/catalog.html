@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Appliances — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="/index.html">Home</a> <span>/</span> <span id="catalog-crumb">All Appliances</span>
+      </div>
+      <h1 class="page-title" id="catalog-heading">Browse Home Appliances</h1>
+    </div>
+  </div>
+
+  <main class="container catalog-layout">
+    <!-- Filter Sidebar (FR-082 / FR-084) -->
+    <aside class="filter-sidebar">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <strong style="font-size:0.96rem">Filter Products</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn">Reset All</button>
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Search Keyword</h4>
+        <input type="text" class="input" id="f-q" placeholder="Model, brand, capacity..." />
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Category</h4>
+        <select class="select" id="f-category">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Brand</h4>
+        <select class="select" id="f-brand">
+          <option value="">All Brands</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Capacity / Size</h4>
+        <select class="select" id="f-capacity">
+          <option value="">Any Capacity</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Price Range (PKR)</h4>
+        <div class="price-inputs">
+          <input type="number" class="input" id="f-min" placeholder="Min" min="0" />
+          <input type="number" class="input" id="f-max" placeholder="Max" min="0" />
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <h4 class="filter-title">Minimum Rating</h4>
+        <select class="select" id="f-rating">
+          <option value="">Any Rating</option>
+          <option value="4">4★ &amp; Above</option>
+          <option value="3">3★ &amp; Above</option>
+        </select>
+      </div>
+
+      <div class="filter-block">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="f-instock" /> Show In-Stock Only
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%" id="apply-filters-btn">Apply Filters</button>
+    </aside>
+
+    <!-- Results Area -->
+    <section>
+      <div class="catalog-toolbar">
+        <div id="catalog-count" style="font-size:0.9rem;font-weight:600;color:var(--ink-soft)">Loading catalog...</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <label for="f-sort" style="font-size:0.85rem;color:var(--ink-muted);font-weight:600">Sort by:</label>
+          <select class="select" id="f-sort" style="width:auto;min-width:170px">
+            <option value="featured">Featured First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="newest">Newest Arrivals</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/catalog.js"></script>
+</body>
+</html>

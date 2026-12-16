@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header no-print">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap">
+      <div>
+        <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>My Account</span></div>
+        <h1 class="page-title" id="account-greeting">Customer Dashboard</h1>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sign Out</button>
+    </div>
+  </div>
+
+  <main class="container" id="account-root">
+    <div class="account-layout">
+      <aside class="account-nav no-print" id="account-sidebar">
+        <button type="button" class="active" data-tab="profile">Profile &amp; Settings</button>
+        <button type="button" data-tab="orders">Order History &amp; Tracking</button>
+        <button type="button" data-tab="wishlist">My Wishlist</button>
+        <button type="button" data-tab="loyalty">Loyalty Rewards Points</button>
+        <button type="button" data-tab="alerts">Price Drop Alerts</button>
+        <button type="button" data-tab="notifications">Notifications Inbox</button>
+        <button type="button" data-tab="password">Change Password</button>
+      </aside>
+
+      <section id="account-panel">
+        <div style="padding:40px;text-align:center;color:var(--ink-muted)">Loading your account...</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Printable Order Invoice Modal -->
+  <div class="modal-backdrop" id="invoice-modal">
+    <div class="modal-box" style="max-width:740px">
+      <div class="modal-header no-print">
+        <h3>Payment Invoice</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Print / Save PDF</button>
+          <button type="button" class="modal-close" onclick="document.getElementById('invoice-modal').classList.remove('open')">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="invoice-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/account.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart &amp; Checkout — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header no-print">
+    <div class="container">
+      <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Shopping Cart &amp; Checkout</span></div>
+      <h1 class="page-title">Your Shopping Cart</h1>
+    </div>
+  </div>
+
+  <main class="container" id="cart-root">
+    <div style="padding:60px 0;text-align:center;color:var(--ink-muted)">Loading your cart...</div>
+  </main>
+
+  <!-- Simulated JazzCash / EasyPaisa Verification Modal -->
+  <div class="modal-backdrop" id="wallet-modal">
+    <div class="modal-box" style="max-width:440px">
+      <div class="modal-header">
+        <h3 id="wallet-modal-title">Verify Online Payment</h3>
+        <button type="button" class="modal-close" onclick="closeWalletModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="wallet-banner" style="padding:12px 14px;border-radius:8px;background:var(--brand-soft);color:var(--brand);font-size:0.86rem;font-weight:600;margin-bottom:14px"></div>
+        <form id="wallet-confirm-form">
+          <div class="form-group">
+            <label for="wallet-mobile">Mobile Account Number (11 digits)</label>
+            <input type="text" class="input" id="wallet-mobile" placeholder="03XX-XXXXXXX" required />
+          </div>
+          <div class="form-group">
+            <label for="wallet-mpin">4-Digit MPIN (Demo Verification)</label>
+            <input type="password" class="input" id="wallet-mpin" maxlength="4" placeholder="Enter any 4 digits e.g. 1234" required />
+          </div>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin:0 0 16px">
+            Note: Safe FYP simulation — generates a verified payment transaction ID and printable invoice without charging real funds.
+          </p>
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button type="button" class="btn btn-outline" onclick="closeWalletModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="wallet-pay-btn">Confirm &amp; Pay</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare Appliances — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header">
+    <div class="container" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Compare Appliances</span></div>
+        <h1 class="page-title">Side-by-Side Appliance Comparison</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="diff-only-toggle" /> Show Differences Only
+        </label>
+        <select class="select" id="quick-add-compare" style="width:auto;min-width:240px">
+          <option value="">+ Add an appliance to compare...</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="compare-root" style="margin:24px 0 60px"></div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/compare.js"></script>
+</body>
+</html>

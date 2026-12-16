@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQs &amp; Customer Support — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Customer Support &amp; FAQs</span></div>
+      <h1 class="page-title">Help Center, FAQs &amp; Direct Support</h1>
+    </div>
+  </div>
+
+  <main class="container" style="padding:36px 0 64px">
+    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start" class="support-grid">
+      <!-- Expandable FAQs grouped by Topic (FR-309 to FR-312) -->
+      <section>
+        <h2 class="section-title" style="margin-bottom:16px">Frequently Asked Questions</h2>
+        <div id="faqs-container">Loading FAQs...</div>
+      </section>
+
+      <!-- Contact Form & WhatsApp Card (FR-313 to FR-317) -->
+      <section id="contact">
+        <div class="panel-card">
+          <h2 style="margin:0 0 6px;font-size:1.25rem">Send Us a Message</h2>
+          <p style="margin:0 0 18px;font-size:0.88rem;color:var(--ink-muted)">Have a question about bulk pricing, warranty claims, or delivery timing? Write directly to Rana Traders.</p>
+          <form id="contact-form">
+            <div class="form-group">
+              <label for="ct-name">Your Name</label>
+              <input type="text" class="input" id="ct-name" required placeholder="Full name" />
+            </div>
+            <div class="form-group">
+              <label for="ct-email">Email Address</label>
+              <input type="email" class="input" id="ct-email" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="ct-subject">Subject</label>
+              <input type="text" class="input" id="ct-subject" required placeholder="e.g. AC Installation & Delivery" />
+            </div>
+            <div class="form-group">
+              <label for="ct-msg">Message</label>
+              <textarea class="textarea" id="ct-msg" required placeholder="How can we help you?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Submit Inquiry</button>
+          </form>
+        </div>
+
+        <div class="panel-card" style="background:var(--bg-soft)">
+          <h3 style="margin:0 0 8px">Rana Traders (Private) Ltd</h3>
+          <p style="margin:0 0 12px;font-size:0.88rem;color:var(--ink-soft)">
+            <strong>Showroom:</strong> 574C+W49, Main Bazaar, KallurKot, Punjab, Pakistan<br />
+            <strong>Helpline:</strong> 0300-7780200<br />
+            <strong>Store Manager:</strong> Mr. Rana Imran<br />
+            <strong>Timings:</strong> Monday – Sunday, 9:00 AM – 9:00 PM
+          </p>
+          <a href="https://wa.me/923007780200?text=Assalam-o-Alaikum%20Rana%20Traders!%20I%20have%20an%20inquiry."
+             target="_blank" rel="noopener" class="btn btn-dark" style="width:100%;background:#16a34a">
+            Chat Directly on WhatsApp (0300-7780200)
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/support.js"></script>
+</body>
+</html>

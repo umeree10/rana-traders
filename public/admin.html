@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Rana Electronics System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="brand-mark">RE</div>
+        <div>
+          <strong>Rana Electronics</strong>
+          <small>Store Manager Panel</small>
+        </div>
+      </div>
+
+      <nav class="admin-nav" id="admin-nav">
+        <div class="admin-nav-section">Overview</div>
+        <button type="button" class="active" data-view="dashboard">Dashboard Summary</button>
+        <button type="button" data-view="sales">Sales &amp; Analytics</button>
+
+        <div class="admin-nav-section">Store Operations</div>
+        <button type="button" data-view="items">Items &amp; Inventory Report</button>
+        <button type="button" data-view="orders">Orders &amp; Dispatch</button>
+        <button type="button" data-view="drivers">Delivery Drivers</button>
+        <button type="button" data-view="coupons">Discount Coupons</button>
+
+        <div class="admin-nav-section">Catalog &amp; Partners</div>
+        <button type="button" data-view="catalog">Categories &amp; Brands</button>
+        <button type="button" data-view="dealers">Dealers &amp; Suppliers</button>
+        <button type="button" data-view="banners">Homepage Banners</button>
+        <button type="button" data-view="tariff">WAPDA Tariff Rate</button>
+
+        <div class="admin-nav-section">People &amp; Support</div>
+        <button type="button" data-view="users">User Management</button>
+        <button type="button" data-view="reviews">Customer Reviews</button>
+        <button type="button" data-view="notifications">Notification History</button>
+        <button type="button" data-view="support">FAQs &amp; Inquiries</button>
+      </nav>
+
+      <div style="padding:14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px">
+        <a href="/index.html" class="btn btn-outline btn-sm" style="flex:1;background:transparent;color:#e5e7eb;border-color:rgba(255,255,255,0.2)">View Store</a>
+        <button type="button" class="btn btn-primary btn-sm" id="admin-logout-btn">Logout</button>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="admin-view-title" style="margin:0;font-size:1.25rem;font-weight:800">Dashboard Summary</h1>
+          <div id="admin-db-badge" style="font-size:0.78rem;color:var(--ink-muted)">Connecting...</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span id="admin-user-pill" class="badge badge-gray">Admin</span>
+        </div>
+      </header>
+
+      <main class="admin-content" id="admin-content">
+        <div style="padding:40px;text-align:center;color:var(--ink-muted)">Loading admin dashboard...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Admin Modal for Add/Edit forms -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal-box" style="max-width:600px">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Edit Record</h3>
+        <button type="button" class="modal-close" onclick="closeAdminModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

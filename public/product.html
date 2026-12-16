@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <div class="page-header">
+    <div class="container">
+      <div class="breadcrumb" id="prod-breadcrumb">
+        <a href="/index.html">Home</a> <span>/</span> <a href="/catalog.html">Catalog</a> <span>/</span> <span>Product</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container" id="product-page-root">
+    <div style="padding:60px 0;text-align:center;color:var(--ink-muted)">Loading appliance details...</div>
+  </main>
+
+  <!-- Price Drop Alert Modal (FR-241 to FR-245) -->
+  <div class="modal-backdrop" id="price-alert-modal">
+    <div class="modal-box" style="max-width:440px">
+      <div class="modal-header">
+        <h3>Set Price Drop Alert</h3>
+        <button type="button" class="modal-close" onclick="closeAlertModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 14px;font-size:0.9rem;color:var(--ink-soft)">
+          Current Price: <strong id="alert-current-price">Rs. 0</strong>. Enter your desired target price and we'll automatically notify you the moment this appliance drops to or below your target.
+        </p>
+        <form id="price-alert-form">
+          <div class="form-group">
+            <label for="alert-target-input">Target Price (PKR)</label>
+            <input type="number" class="input" id="alert-target-input" required min="1" placeholder="e.g. 155000" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button type="button" class="btn btn-outline" onclick="closeAlertModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Price Alert</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/product.js"></script>
+</body>
+</html>

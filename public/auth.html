@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In / Register — Rana Electronics</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/pages.css" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main class="container">
+    <div class="auth-shell">
+      <div style="text-align:center;margin-bottom:20px">
+        <div class="brand-mark" style="margin:0 auto 10px">RE</div>
+        <h1 style="margin:0;font-size:1.45rem;font-weight:800">Rana Electronics Account</h1>
+        <p style="margin:4px 0 0;font-size:0.86rem;color:var(--ink-muted)">Track orders, earn loyalty points, and get instant price-drop alerts</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="active" onclick="showAuthTab('login')">Sign In</button>
+        <button type="button" id="tab-register" onclick="showAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-id">Email or Username</label>
+          <input type="text" class="input" id="login-id" required placeholder="e.g. raheel@example.com or admin" />
+        </div>
+        <div class="form-group">
+          <label for="login-pw">Password</label>
+          <input type="password" class="input" id="login-pw" required placeholder="Enter your password" />
+        </div>
+        <div style="text-align:right;margin-bottom:16px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="showAuthTab('forgot')">Forgot Password?</button>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Sign In</button>
+
+        <div style="margin-top:18px;padding:12px 14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;font-size:0.8rem;color:var(--ink-soft)">
+          <strong>Demo Viva Accounts:</strong><br />
+          Customer: <code>raheel@example.com</code> / <code>customer123</code><br />
+          Store Admin: <code>admin@ranatraders.pk</code> / <code>admin123</code>
+        </div>
+      </form>
+
+      <!-- Register Form (FR-001 to FR-005) -->
+      <form id="register-form" style="display:none">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" class="input" id="reg-name" required placeholder="e.g. Ali Hassan" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" class="input" id="reg-email" required placeholder="ali@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone Number</label>
+          <input type="text" class="input" id="reg-phone" required placeholder="03XX-XXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label for="reg-address">Delivery Address</label>
+          <input type="text" class="input" id="reg-address" required placeholder="House, Street, City" />
+        </div>
+        <div class="form-group">
+          <label for="reg-pw">Password (min 6 chars, letters + numbers)</label>
+          <input type="password" class="input" id="reg-pw" required minlength="6" placeholder="Create a strong password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Register Account (+50 Bonus Pts)</button>
+      </form>
+
+      <!-- Forgot & Reset Password Flow (FR-276 to FR-280) -->
+      <div id="forgot-panel" style="display:none">
+        <form id="forgot-request-form">
+          <p style="margin:0 0 14px;font-size:0.88rem;color:var(--ink-soft)">Enter your registered email to receive a time-limited 6-digit password reset code.</p>
+          <div class="form-group">
+            <label for="fp-email">Registered Email</label>
+            <input type="email" class="input" id="fp-email" required placeholder="your@email.com" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Send Verification Code</button>
+        </form>
+
+        <form id="forgot-reset-form" style="display:none;margin-top:16px">
+          <div id="fp-demo-banner" style="padding:10px 12px;background:var(--blue-soft);color:var(--blue);border-radius:8px;font-size:0.84rem;margin-bottom:14px"></div>
+          <div class="form-group">
+            <label for="fp-code">6-Digit Verification Code</label>
+            <input type="text" class="input" id="fp-code" required placeholder="Enter code" />
+          </div>
+          <div class="form-group">
+            <label for="fp-newpw">New Password</label>
+            <input type="password" class="input" id="fp-newpw" required minlength="6" placeholder="At least 6 chars with letter & number" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Reset Password</button>
+        </form>
+
+        <div style="text-align:center;margin-top:14px">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="showAuthTab('login')">&larr; Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
