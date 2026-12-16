@@ -145,7 +145,7 @@ def send_and_log_notification(user_id, notif_type, title, message, channel="Emai
     if channel == "Email" and recipient_email and Config.SMTP_HOST and Config.SMTP_USER:
         try:
             msg = MIMEText(message, "plain", "utf-8")
-            msg["Subject"] = f"[Rana Electronics] {title}"
+            msg["Subject"] = f"[Rana Traders] {title}"
             msg["From"] = Config.SMTP_FROM
             msg["To"] = recipient_email
             with smtplib.SMTP(Config.SMTP_HOST, Config.SMTP_PORT, timeout=6) as server:

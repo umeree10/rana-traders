@@ -4,7 +4,6 @@ from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 from backend.config import Config
-from backend.db import db_mode_label
 from backend.schema import init_db
 from backend.routes.auth_routes import auth_bp
 from backend.routes.catalog_routes import catalog_bp
@@ -35,14 +34,7 @@ def create_app():
 
     @app.route("/api/health", methods=["GET"])
     def health():
-        return jsonify(
-            {
-                "status": "ok",
-                "app": "Rana Electronics System (RES)",
-                "database": db_mode_label(),
-                "vercel": Config.IS_VERCEL,
-            }
-        ), 200
+        return jsonify({"status": "ok", "store": "Rana Traders"}), 200
 
     # Serve pure HTML/CSS/JS pages cleanly from /public
     @app.route("/", defaults={"path": "index.html"})

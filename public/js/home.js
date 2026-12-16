@@ -74,7 +74,7 @@ function renderHeroBanners(banners) {
           <p class="hero-desc">${RES.escapeHtml(b.subtitle || "")}</p>
           <div class="hero-cta-row">
             <a href="${RES.escapeHtml(b.cta_link || "/catalog.html")}" class="btn btn-primary btn-lg">${RES.escapeHtml(b.cta_text || "Shop Now")}</a>
-            <a href="/guide.html" class="btn btn-outline btn-lg">Smart Buying Guide</a>
+            <a href="/guide.html" class="btn btn-outline btn-lg">Buying Guide</a>
           </div>
         </div>
       </div>

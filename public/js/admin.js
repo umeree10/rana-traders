@@ -1,6 +1,7 @@
 /*
- * Complete Store Manager Admin Panel SPA (Modules 1, 2, 6, 7, 8, 10, 11, 12, 14, 16, 17).
- * Built in pure vanilla ES6 JavaScript without external admin templates or chart libraries.
+ * Rana Traders Staff & Store Manager Portal
+ * Handles dashboard KPIs, inventory, orders, drivers, dealers, sales reports,
+ * promo codes, banners, WAPDA tariff, reviews, notifications, and FAQs.
  */
 
 let currentAdminView = "dashboard";
@@ -8,7 +9,7 @@ let refCategories = [];
 let refBrands = [];
 let refDealers = [];
 
-// Local studio appliance image presets so admin can add products cleanly even offline or on Vercel
+// Built-in appliance photo presets for fast product entry
 const STUDIO_IMAGE_PRESETS = [
   { label: "Inverter AC (Matte White)", path: "/images/prod-ac-white.png" },
   { label: "Inverter AC (Pearl Silver)", path: "/images/prod-ac-silver.png" },
@@ -23,6 +24,10 @@ const STUDIO_IMAGE_PRESETS = [
 ];
 
 document.addEventListener("DOMContentLoaded", async () => {
+  RES.applyTheme(RES.getTheme());
+  const logoSlot = document.getElementById("admin-logo-slot");
+  if (logoSlot) logoSlot.innerHTML = RES.rtLogoSvg(38);
+
   try {
     const auth = await RES.api("/api/auth/me");
     if (!auth.authenticated || auth.user.role !== "Admin") {
@@ -71,7 +76,7 @@ window.closeAdminModal = function () {
   document.getElementById("admin-modal").classList.remove("open");
 };
 
-// Reads an uploaded JPG/PNG file (<= 5MB per FR-040) as a Data URI so uploads work offline AND on Vercel
+// Read an uploaded JPG/PNG/WEBP image (max 5MB) as a Data URI
 function readValidatedImageFile(fileInput) {
   return new Promise((resolve, reject) => {
     const file = fileInput?.files?.[0];
@@ -120,7 +125,7 @@ async function loadAdminView(view, title) {
 /* ==================== 1. DASHBOARD SUMMARY ==================== */
 async function renderDashboard(box) {
   const data = await RES.api("/api/admin/dashboard");
-  document.getElementById("admin-db-badge").textContent = `Database: ${data.db_mode} • WAPDA Tariff: Rs. ${Number(data.tariff?.rate_per_unit || 48.5).toFixed(2)}/kWh`;
+  document.getElementById("admin-status-line").textContent = `Rana Traders Operations • Active WAPDA Tariff: Rs. ${Number(data.tariff?.rate_per_unit || 48.5).toFixed(2)}/kWh`;
 
   const k = data.kpis;
   box.innerHTML = `
@@ -454,7 +459,7 @@ window.openItemFormModal = function (item = null) {
 };
 
 window.deleteAdminItem = async function (itemId) {
-  const ok = await RES.confirmDialog("Delete Item?", "The item will be hidden from the storefront while preserving past order records.", "Delete Item");
+  const ok = await RES.confirmDialog("Remove Product?", "This appliance will be hidden from the store catalog while keeping past customer orders intact.", "Remove Item");
   if (!ok) return;
   try {
     const res = await RES.api(`/api/admin/items/${itemId}`, { method: "DELETE" });
@@ -572,7 +577,7 @@ window.openAssignDriverModal = function (orderId, orderNum, availDrivers) {
   });
 };
 
-/* ==================== 4. DELIVERY DRIVERS (Module 7) ==================== */
+/* ==================== 4. DELIVERY DRIVERS ==================== */
 async function renderDriversView(box) {
   const res = await RES.api("/api/admin/drivers");
   box.innerHTML = `
@@ -686,7 +691,7 @@ window.deleteDriver = async function (driverId) {
   }
 };
 
-/* ==================== 5. USER MANAGEMENT (Module 1 Admin) ==================== */
+/* ==================== 5. USER MANAGEMENT ==================== */
 async function renderUsersView(box, q = "") {
   const res = await RES.api(`/api/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`);
   box.innerHTML = `
@@ -810,7 +815,7 @@ window.deleteAdminUser = async function (userId) {
   }
 };
 
-/* ==================== 6. DEALER MANAGEMENT (Module 10) ==================== */
+/* ==================== 6. DEALER MANAGEMENT ==================== */
 async function renderDealersView(box) {
   const res = await RES.api("/api/admin/dealers");
   refDealers = res.dealers || [];
@@ -921,7 +926,7 @@ window.deleteDealer = async function (id) {
   await renderDealersView(document.getElementById("admin-content"));
 };
 
-/* ==================== 7. SALES ANALYTICS & REPORTS (Module 11) ==================== */
+/* ==================== 7. SALES ANALYTICS & REPORTS ==================== */
 async function renderSalesView(box, period = "all") {
   const res = await RES.api(`/api/admin/sales/report?period=${encodeURIComponent(period)}`);
   const maxRev = Math.max(1, ...(res.by_category || []).map((c) => Number(c.revenue)));
@@ -1001,7 +1006,7 @@ async function renderSalesView(box, period = "all") {
   `;
 }
 
-/* ==================== 8. COUPONS (Module 12) ==================== */
+/* ==================== 8. COUPONS ==================== */
 async function renderCouponsView(box) {
   const res = await RES.api("/api/admin/coupons");
   box.innerHTML = `
@@ -1095,7 +1100,7 @@ window.deleteCoupon = async function (id) {
   await renderCouponsView(document.getElementById("admin-content"));
 };
 
-/* ==================== 9. CATEGORIES & BRANDS (Module 16.3) ==================== */
+/* ==================== 9. CATEGORIES & BRANDS ==================== */
 async function renderCatalogSetupView(box) {
   await refreshReferenceLists();
   box.innerHTML = `
@@ -1219,7 +1224,7 @@ window.deleteBrand = async function (id) {
   }
 };
 
-/* ==================== 10. BANNERS (Module 16.2) ==================== */
+/* ==================== 10. BANNERS ==================== */
 async function renderBannersView(box) {
   const res = await RES.api("/api/admin/banners");
   box.innerHTML = `
@@ -1232,7 +1237,7 @@ async function renderBannersView(box) {
         ${res.banners
           .map(
             (b) => `
-          <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff">
+          <div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface)">
             <img src="${RES.escapeHtml(b.image_path)}" alt="" style="width:100%;height:140px;object-fit:cover" />
             <div style="padding:14px">
               <div style="font-size:0.72rem;font-weight:700;color:var(--brand)">${RES.escapeHtml(b.badge_text)}</div>
@@ -1301,7 +1306,7 @@ window.deleteBanner = async function (id) {
   await renderBannersView(document.getElementById("admin-content"));
 };
 
-/* ==================== 11. WAPDA TARIFF RATE (Module 16.4) ==================== */
+/* ==================== 11. WAPDA TARIFF RATE ==================== */
 async function renderTariffView(box) {
   const t = await RES.api("/api/tariff");
   box.innerHTML = `

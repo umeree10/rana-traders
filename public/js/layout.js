@@ -1,7 +1,7 @@
 /*
- * Reusable Header, Category Navigation, Live Search Auto-Suggestions,
- * Compare Floating Tray, Footer, and WhatsApp Support button.
- * Loaded on every customer-facing page to keep UI consistent without duplicating HTML.
+ * Shared Rana Traders storefront layout:
+ * Top showroom bar, sticky header with RT monogram logo, live search suggestions,
+ * Light/Dark mode switch, category menu, compare tray, footer, and WhatsApp chat button.
  */
 
 async function initStoreLayout() {
@@ -14,14 +14,14 @@ async function initStoreLayout() {
       <div class="utility-bar">
         <div class="container utility-inner">
           <div class="utility-left">
-            <span class="utility-item">${RES.icons.phone} Helpline: 0300-7780200</span>
-            <span class="utility-item">Rana Traders (Pvt) Ltd • KallurKot, Punjab</span>
+            <span class="utility-item">${RES.icons.phone} Call / WhatsApp: 0300-7780200</span>
+            <span class="utility-item">KallurKot Main Bazaar Showroom • Open Daily 9 AM – 9 PM</span>
           </div>
           <div class="utility-right">
-            <a href="/guide.html">Smart Buying Guide</a>
-            <a href="/compare.html">Compare Appliances</a>
+            <a href="/guide.html">Buying Guide</a>
+            <a href="/compare.html">Compare Models</a>
             <a href="/account.html#orders">Track Order</a>
-            <a href="/support.html">FAQs & Support</a>
+            <a href="/support.html">Help &amp; FAQs</a>
           </div>
         </div>
       </div>
@@ -29,10 +29,10 @@ async function initStoreLayout() {
       <header class="site-header">
         <div class="container header-main">
           <a href="/index.html" class="brand-logo">
-            <div class="brand-mark">RE</div>
+            <div class="brand-mark-svg">${RES.rtLogoSvg(42)}</div>
             <div class="brand-text">
-              <span class="brand-name">Rana Electronics</span>
-              <span class="brand-sub">Rana Traders (Pvt) Ltd</span>
+              <span class="brand-name">Rana Traders</span>
+              <span class="brand-sub">Genuine Home Appliances</span>
             </div>
           </a>
 
@@ -45,7 +45,8 @@ async function initStoreLayout() {
           </div>
 
           <div class="header-actions" id="header-actions-area">
-            <a href="/account.html#wishlist" class="icon-action" title="Wishlist">
+            <button type="button" class="icon-action theme-toggle-btn" onclick="RES.toggleTheme()" aria-label="Toggle light and dark theme"></button>
+            <a href="/account.html#wishlist" class="icon-action" title="Saved Wishlist">
               ${RES.icons.heart}
               <span class="action-label">Wishlist</span>
             </a>
@@ -61,9 +62,9 @@ async function initStoreLayout() {
           </div>
         </div>
 
-        <nav class="category-nav" aria-label="Primary categories">
+        <nav class="category-nav" aria-label="Store departments">
           <div class="container category-nav-inner">
-            <a href="/catalog.html" class="nav-link ${currentPath.includes("catalog") && !window.location.search ? "active" : ""}">All Products</a>
+            <a href="/catalog.html" class="nav-link ${currentPath.includes("catalog") && !window.location.search ? "active" : ""}">All Appliances</a>
             <a href="/catalog.html?category=air-conditioners" class="nav-link">Air Conditioners</a>
             <a href="/catalog.html?category=refrigerators" class="nav-link">Refrigerators</a>
             <a href="/catalog.html?category=led-tvs" class="nav-link">LED TVs</a>
@@ -72,7 +73,7 @@ async function initStoreLayout() {
             <a href="/catalog.html?category=geysers-heaters" class="nav-link">Geysers</a>
             <a href="/catalog.html?category=small-appliances" class="nav-link">Small Appliances</a>
             <a href="/guide.html" class="nav-link nav-link-accent ${currentPath.includes("guide") ? "active" : ""}">
-              ${RES.icons.spark} Smart Buying Guide
+              ${RES.icons.spark} Buying Guide
             </a>
           </div>
         </nav>
@@ -87,58 +88,58 @@ async function initStoreLayout() {
           <div class="footer-grid">
             <div>
               <div class="brand-logo" style="margin-bottom:14px">
-                <div class="brand-mark">RE</div>
+                <div class="brand-mark-svg">${RES.rtLogoSvg(40)}</div>
                 <div class="brand-text">
-                  <span class="brand-name" style="color:#fff">Rana Electronics</span>
+                  <span class="brand-name" style="color:#fff">Rana Traders</span>
                   <span class="brand-sub" style="color:#9ca3af">Rana Traders (Private) Ltd</span>
                 </div>
               </div>
               <p style="font-size:0.86rem;color:#9ca3af;margin:0 0 14px;max-width:320px">
-                Your trusted Pakistani electronics partner for genuine home appliances, transparent WAPDA electricity estimates, and nationwide delivery.
+                Trusted showroom for genuine home appliances across Punjab and Pakistan — official brand warranties, transparent monthly bill estimates, and doorstep delivery.
               </p>
               <div style="font-size:0.83rem;color:#cbd5e1;display:flex;flex-direction:column;gap:5px">
-                <span>Address: 574C+W49, Main Bazaar, KallurKot, Punjab</span>
-                <span>Phone / WhatsApp: 0300-7780200</span>
-                <span>Hours: Mon – Sun, 9:00 AM – 9:00 PM</span>
+                <span>Showroom: 574C+W49, Main Bazaar, KallurKot, Punjab</span>
+                <span>Helpline / WhatsApp: 0300-7780200</span>
+                <span>Timings: Monday – Sunday, 9:00 AM – 9:00 PM</span>
               </div>
             </div>
 
             <div>
-              <h4 class="footer-heading">Shop Categories</h4>
+              <h4 class="footer-heading">Shop by Category</h4>
               <ul class="footer-links">
                 <li><a href="/catalog.html?category=air-conditioners">Inverter Air Conditioners</a></li>
                 <li><a href="/catalog.html?category=refrigerators">Refrigerators</a></li>
-                <li><a href="/catalog.html?category=led-tvs">4K QLED & Smart TVs</a></li>
+                <li><a href="/catalog.html?category=led-tvs">4K QLED &amp; Smart TVs</a></li>
                 <li><a href="/catalog.html?category=washing-machines">Washing Machines</a></li>
-                <li><a href="/catalog.html?category=kitchen-appliances">Kitchen & Microwaves</a></li>
+                <li><a href="/catalog.html?category=kitchen-appliances">Kitchen &amp; Microwaves</a></li>
                 <li><a href="/catalog.html?category=geysers-heaters">Water Geysers</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 class="footer-heading">Smart Customer Tools</h4>
+              <h4 class="footer-heading">Customer Tools</h4>
               <ul class="footer-links">
-                <li><a href="/guide.html">Smart Appliance Buying Guide</a></li>
-                <li><a href="/compare.html">Side-by-Side Product Compare</a></li>
-                <li><a href="/account.html#loyalty">Loyalty Rewards Program</a></li>
+                <li><a href="/guide.html">Appliance Buying Guide</a></li>
+                <li><a href="/compare.html">Compare Appliances</a></li>
+                <li><a href="/account.html#loyalty">Loyalty Rewards</a></li>
                 <li><a href="/account.html#alerts">Price Drop Alerts</a></li>
-                <li><a href="/account.html#orders">Order History & Tracking</a></li>
+                <li><a href="/account.html#orders">Order Tracking</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 class="footer-heading">Help & Portal</h4>
+              <h4 class="footer-heading">Customer Care</h4>
               <ul class="footer-links">
                 <li><a href="/support.html">Frequently Asked Questions</a></li>
-                <li><a href="/support.html#contact">Contact & WhatsApp Support</a></li>
-                <li><a href="/auth.html">Customer Sign In / Register</a></li>
-                <li><a href="/admin.html">Store Manager Admin Panel</a></li>
+                <li><a href="/support.html#contact">Contact Showroom</a></li>
+                <li><a href="/auth.html">Sign In / Create Account</a></li>
+                <li><a href="/admin.html">Staff Portal</a></li>
               </ul>
             </div>
           </div>
 
           <div class="footer-bottom">
-            <span>&copy; 2026 Rana Electronics System — Rana Traders (Private) Ltd. Built for FUUAST Islamabad FYP.</span>
+            <span>&copy; 2026 Rana Traders (Private) Ltd. All rights reserved.</span>
             <div class="pay-chips">
               <span class="pay-chip">Cash on Delivery</span>
               <span class="pay-chip">JazzCash</span>
@@ -149,22 +150,23 @@ async function initStoreLayout() {
       </footer>
 
       <div class="compare-tray" id="compare-tray">
-        <span id="compare-tray-text" style="font-size:0.86rem;font-weight:600">0 products selected for comparison</span>
+        <span id="compare-tray-text" style="font-size:0.86rem;font-weight:600">0 models selected to compare</span>
         <a href="/compare.html" class="btn btn-primary btn-sm">Compare Now</a>
         <button type="button" class="btn btn-ghost btn-sm" style="color:#cbd5e1" onclick="RES.clearCompare()">Clear</button>
       </div>
 
-      <a class="whatsapp-fab" href="https://wa.me/923007780200?text=Assalam-o-Alaikum%20Rana%20Electronics!%20I%20need%20help%20choosing%20an%20appliance."
-         target="_blank" rel="noopener" title="Chat on WhatsApp (0300-7780200)" aria-label="WhatsApp Support">
+      <a class="whatsapp-fab" href="https://wa.me/923007780200?text=Assalam-o-Alaikum%20Rana%20Traders!%20I%20would%20like%20help%20choosing%20an%20appliance."
+         target="_blank" rel="noopener" title="Message Rana Traders on WhatsApp" aria-label="WhatsApp Support">
         ${RES.icons.whatsapp}
       </a>
     `;
   }
 
+  // Sync light/dark toggle icon right away
+  RES.applyTheme(RES.getTheme());
   _bindGlobalSearch();
   window.updateCompareTray();
 
-  // Check active login session and cart count without blocking initial page paint
   try {
     const authRes = await RES.api("/api/auth/me");
     RES.user = authRes.authenticated ? authRes.user : null;
@@ -195,9 +197,8 @@ window.updateHeaderBadges = function () {
     if (RES.user) {
       const firstName = RES.user.full_name.split(" ")[0];
       userLink.href = RES.user.role === "Admin" ? "/admin.html" : "/account.html";
-      userLabel.textContent = RES.user.role === "Admin" ? `Admin (${firstName})` : firstName;
+      userLabel.textContent = RES.user.role === "Admin" ? `Staff (${firstName})` : firstName;
 
-      // Show a quick notifications link with unread indicator for signed-in customers
       if (actionsArea && !document.getElementById("header-notif-link") && RES.user.role !== "Admin") {
         const unread = RES.user.unread_notifications || 0;
         const a = document.createElement("a");
@@ -220,7 +221,7 @@ window.updateCompareTray = function () {
   const text = document.getElementById("compare-tray-text");
   if (!tray || !text) return;
   const ids = RES.getCompareIds();
-  text.textContent = `${ids.length}/3 appliance${ids.length === 1 ? "" : "s"} in compare list`;
+  text.textContent = `${ids.length}/3 appliance${ids.length === 1 ? "" : "s"} selected to compare`;
   tray.classList.toggle("visible", ids.length > 0 && !window.location.pathname.includes("compare"));
 };
 
@@ -238,7 +239,6 @@ function _bindGlobalSearch() {
     window.location.href = q ? `/catalog.html?q=${encodeURIComponent(q)}` : "/catalog.html";
   });
 
-  // Wait 240ms after typing stops so we don't fire a query on every single keystroke
   input.addEventListener("input", () => {
     clearTimeout(debounceTimer);
     const q = input.value.trim();

@@ -1,6 +1,5 @@
 /*
- * Side-by-Side Product Comparison Tool (FR-089 to FR-093).
- * Compares up to 3 products and automatically highlights every row where values differ.
+ * Side-by-side appliance comparison (up to 3 models) with automatic difference highlighting.
  */
 
 let compareState = { products: [], spec_keys: [] };
@@ -53,7 +52,7 @@ async function renderCompareTable() {
         <h3>No Appliances Selected Yet</h3>
         <p>Use the "+ Add an appliance to compare" dropdown above, or click the Compare icon on any product card (up to 3 items).</p>
         <div style="display:flex;justify-content:center;gap:10px;margin-top:14px">
-          <button type="button" class="btn btn-primary btn-sm" onclick="loadSampleCompare()">Load Sample AC Comparison</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="loadPopularCompare()">Compare Popular Inverter ACs</button>
           <a href="/catalog.html" class="btn btn-outline btn-sm">Browse Catalog</a>
         </div>
       </div>
@@ -69,7 +68,7 @@ async function renderCompareTable() {
   }
 }
 
-window.loadSampleCompare = async function () {
+window.loadPopularCompare = async function () {
   const res = await RES.api("/api/products?category=air-conditioners");
   const top3 = (res.products || []).slice(0, 3).map((p) => p.item_id);
   localStorage.setItem("res_compare_ids", JSON.stringify(top3));
@@ -130,8 +129,10 @@ function drawTable() {
             ${products
               .map(
                 (p) => `
-              <td style="text-align:center;background:#fff">
-                <img src="${RES.escapeHtml(p.image)}" alt="" style="height:120px;margin:0 auto 10px;object-fit:contain" />
+              <td style="text-align:center;background:var(--surface)">
+                <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;width:140px;height:120px;margin:0 auto 10px;display:grid;place-items:center">
+                  <img src="${RES.escapeHtml(p.image)}" alt="" style="max-height:100px;object-fit:contain" />
+                </div>
                 <a href="/product.html?id=${p.item_id}" style="font-weight:700;display:block;margin-bottom:6px">${RES.escapeHtml(p.item_name)}</a>
                 <div style="font-size:1.05rem;font-weight:800;color:var(--brand);margin-bottom:10px">${RES.formatPKR(p.price)}</div>
                 <div style="display:flex;justify-content:center;gap:6px">

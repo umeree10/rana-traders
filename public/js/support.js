@@ -1,5 +1,5 @@
 /*
- * Support & FAQ Page controller (Module 17.2 & 17.3).
+ * Help center: loads grouped FAQs and handles showroom contact messages.
  */
 
 document.addEventListener("DOMContentLoaded", async () => {

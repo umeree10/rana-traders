@@ -1,6 +1,5 @@
 /*
- * Smart Appliance Buying Guide controller (FR-246 to FR-250).
- * Accessible to both guest visitors and logged-in customers.
+ * Interactive appliance buying guide — recommends matching stock by room size, budget, and brand.
  */
 
 const guideAnswers = {

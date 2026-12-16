@@ -1,12 +1,6 @@
 /*
- * Customer Account Dashboard covering:
- *  - View & Update Profile (FR-006 to FR-011)
- *  - Order History, 5-Stage Tracking Timeline, Invoice Print, Cancel Pending Order (Module 6)
- *  - Wishlist with Move to Cart (Module 9)
- *  - Loyalty Points Ledger (Module 13.4)
- *  - Price Drop Alerts (Module 13.2)
- *  - Notification Inbox (Module 14)
- *  - Change Password (Module 15.2)
+ * Customer account page: profile settings, order history & live tracking,
+ * wishlist, loyalty points, price drop alerts, inbox, and password updates.
  */
 
 const ORDER_STAGES = ["Pending", "Processing", "Shipped", "Out for Delivery", "Delivered"];
@@ -205,9 +199,12 @@ window.openOrderInvoice = async function (orderId) {
     const { order } = await RES.api(`/api/orders/${orderId}`);
     document.getElementById("invoice-modal-body").innerHTML = `
       <div style="display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px">
-        <div>
-          <strong style="font-size:1.15rem;color:var(--brand)">RANA ELECTRONICS</strong>
-          <div style="font-size:0.8rem;color:var(--ink-muted)">Rana Traders (Private) Ltd • KallurKot, Punjab</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div>${RES.rtLogoSvg(34)}</div>
+          <div>
+            <strong style="font-size:1.15rem;color:var(--brand)">RANA TRADERS</strong>
+            <div style="font-size:0.8rem;color:var(--ink-muted)">Rana Traders (Private) Ltd • KallurKot, Punjab • 0300-7780200</div>
+          </div>
         </div>
         <div style="text-align:right;font-size:0.84rem">
           <strong>${RES.escapeHtml(order.order_number)}</strong><br />

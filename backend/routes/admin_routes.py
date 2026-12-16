@@ -127,7 +127,7 @@ def dashboard_summary():
 
     return jsonify(
         {
-            "db_mode": db_mode_label(),
+            "store_name": "Rana Traders",
             "kpis": {
                 "total_products": int(total_products),
                 "total_orders": int(total_orders),
@@ -538,7 +538,7 @@ def export_items_csv():
     return Response(
         buf.getvalue(),
         mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=rana_electronics_inventory_report.csv"},
+        headers={"Content-Disposition": "attachment; filename=rana_traders_inventory_report.csv"},
     )
 
 
@@ -624,7 +624,7 @@ def admin_update_order_status(order_id):
         order["user_id"],
         "Order Status",
         f"Order {order['order_number']} is now {new_status}",
-        f"Hello {order['customer_name']}, your Rana Electronics order {order['order_number']} status was updated to '{new_status}'.",
+        f"Hello {order['customer_name']}, your Rana Traders order {order['order_number']} status was updated to '{new_status}'.",
         channel="Email",
         recipient_email=order["customer_email"],
     )
@@ -633,7 +633,7 @@ def admin_update_order_status(order_id):
             order["user_id"],
             "Delivery Alert",
             f"SMS Alert: Order {order['order_number']} {new_status}",
-            f"Rana Electronics SMS: Order {order['order_number']} is {new_status}. Helpline: 0300-7780200.",
+            f"Rana Traders SMS: Order {order['order_number']} is {new_status}. Helpline: 0300-7780200.",
             channel="SMS",
         )
 
@@ -797,7 +797,7 @@ def admin_confirm_delivery(driver_id):
             order["user_id"],
             "Delivery Alert",
             f"Order {order['order_number']} Delivered!",
-            f"Your order {order['order_number']} has been delivered successfully. Thank you for choosing Rana Electronics!",
+            f"Your order {order['order_number']} has been delivered successfully. Thank you for choosing Rana Traders!",
             channel="SMS",
             recipient_email=order["customer_email"],
         )

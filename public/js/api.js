@@ -1,12 +1,46 @@
 /*
- * Shared API helper, auth token storage, currency formatting,
- * toast notifications, compare list manager, and inline SVG icon library.
- * Pure vanilla ES6 JavaScript — zero third-party frameworks.
+ * Rana Traders — Shared Frontend Helper
+ * Handles API requests, theme switching (Light / Dark), PKR formatting,
+ * toast alerts, comparison list, RT logo mark, and crisp inline icons.
  */
 
 const RES = {
   user: null,
   cartCount: 0,
+
+  // Read saved Light/Dark preference and apply it on the root <html> element
+  getTheme() {
+    return localStorage.getItem("rt_theme") === "dark" ? "dark" : "light";
+  },
+
+  applyTheme(theme) {
+    const mode = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", mode);
+    localStorage.setItem("rt_theme", mode);
+    document.querySelectorAll(".theme-toggle-btn").forEach((btn) => {
+      btn.innerHTML = mode === "dark"
+        ? `${this.icons.sun}<span class="action-label">Light</span>`
+        : `${this.icons.moon}<span class="action-label">Dark</span>`;
+      btn.title = mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+    });
+  },
+
+  toggleTheme() {
+    this.applyTheme(this.getTheme() === "dark" ? "light" : "dark");
+  },
+
+  // Custom RT geometric monogram badge (used in header, footer, invoices, and admin panel)
+  rtLogoSvg(size = 40) {
+    return `
+      <svg width="${size}" height="${size}" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="44" height="44" rx="10" fill="#B92321"/>
+        <rect x="2" y="2" width="40" height="40" rx="8.5" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+        <path d="M9.5 31V13H17.2C20.2 13 22.1 14.7 22.1 17.5C22.1 19.8 20.8 21.4 18.7 21.9L22.6 31H18.9L15.4 22.4H13V31H9.5ZM13 19.6H16.8C18.1 19.6 18.8 18.9 18.8 17.7C18.8 16.5 18.1 15.8 16.8 15.8H13V19.6Z" fill="#FFFFFF"/>
+        <path d="M23.5 13H35.5V16H31.3V31H27.7V16H23.5V13Z" fill="#FFFFFF"/>
+        <rect x="24" y="33.5" width="11" height="2.4" rx="1.2" fill="#FBBF24"/>
+      </svg>
+    `;
+  },
 
   // Keep a backup token in localStorage alongside the HttpOnly cookie
   getToken() {
@@ -82,7 +116,7 @@ const RES = {
     return `<span class="badge ${cls}">${this.escapeHtml(status)}</span>`;
   },
 
-  // Lightweight toast notification queue (replaces SweetAlert2 with pure JS)
+  // Lightweight toast notification queue
   toast(message, type = "info") {
     let stack = document.getElementById("res-toast-stack");
     if (!stack) {
@@ -136,7 +170,7 @@ const RES = {
     });
   },
 
-  // --- Compare List (FR-089 to FR-093: max 3 products persisted in localStorage) ---
+  // Compare list (up to 3 items saved in localStorage)
   getCompareIds() {
     try {
       return JSON.parse(localStorage.getItem("res_compare_ids") || "[]").slice(0, 3);
@@ -268,7 +302,7 @@ const RES = {
     `;
   },
 
-  // Minimal inline stroke SVG icons (keeps frontend 100% library-free)
+  // Inline stroke SVG icons used across the store
   icons: {
     search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
     cart: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
@@ -282,6 +316,8 @@ const RES = {
     wallet: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
     spark: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>`,
     phone: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+    sun: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+    moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
     whatsapp: `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.9 9.88Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.07 4.48.71.3 1.26.49 1.69.62.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>`,
   },
 };

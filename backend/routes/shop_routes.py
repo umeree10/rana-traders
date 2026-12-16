@@ -357,7 +357,7 @@ def place_order():
         user["user_id"],
         "Order Confirmation",
         f"Order {order_number} Confirmed",
-        f"Thank you for ordering from Rana Electronics! Order {order_number} (Rs. {int(total_amount):,}, {payment_method}) has been placed. Estimated delivery: 2–4 business days.",
+        f"Thank you for ordering from Rana Traders! Order {order_number} (Rs. {int(total_amount):,}, {payment_method}) has been placed. Estimated delivery: 2–4 business days.",
         channel="Email",
         recipient_email=user["email"],
     )

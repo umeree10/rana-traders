@@ -85,7 +85,7 @@ def register():
     send_and_log_notification(
         user_id,
         "Account Welcome",
-        "Welcome to Rana Electronics!",
+        "Welcome to Rana Traders!",
         f"Hi {full_name}, your account (@{username}) is active. You received 50 welcome loyalty points!",
         channel="Email",
         recipient_email=email,
@@ -100,7 +100,7 @@ def register():
     )
     token = create_auth_token(user_id, "Customer")
     resp = make_response(
-        jsonify({"message": "Registration successful! Welcome to Rana Electronics.", "user": user, "token": token}),
+        jsonify({"message": "Registration successful! Welcome to Rana Traders.", "user": user, "token": token}),
         201,
     )
     return set_auth_cookie(resp, token)
@@ -252,7 +252,7 @@ def forgot_password():
         user["user_id"],
         "Password Reset",
         "Your Password Reset Verification Code",
-        f"Use code {code} to reset your Rana Electronics password. This code expires in 20 minutes.",
+        f"Use code {code} to reset your Rana Traders password. This code expires in 20 minutes.",
         channel="Email",
         recipient_email=user["email"],
     )
@@ -260,7 +260,7 @@ def forgot_password():
     return jsonify(
         {
             "message": "Verification code sent to your registered email (valid for 20 minutes).",
-            "demo_reset_code": code,
+            "verification_code": code,
         }
     ), 200
 

@@ -1,6 +1,6 @@
 /*
- * Shopping Cart, Coupons, Loyalty Redemption, COD/JazzCash/EasyPaisa Checkout,
- * and Instant Printable Payment Invoice (Modules 4, 5, 6, 12, 13.4).
+ * Shopping cart, promo codes, loyalty points, checkout (COD / JazzCash / EasyPaisa),
+ * and printable store invoice.
  */
 
 let cartData = null;
@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("cart-root").innerHTML = `
       <div class="empty-state" style="margin:40px 0">
         <h3>Sign In to View Your Shopping Cart</h3>
-        <p>Your cart is saved securely to your Rana Electronics account.</p>
+        <p>Your shopping bag is saved securely to your Rana Traders account.</p>
         <a href="/auth.html?next=/cart.html" class="btn btn-primary" style="margin-top:12px">Sign In / Register</a>
       </div>
     `;
@@ -76,7 +76,7 @@ function renderCartView() {
     root.innerHTML = `
       <div class="empty-state" style="margin:44px 0">
         <h3>Your Cart is Empty</h3>
-        <p>Explore authentic Haier, Dawlance, Gree, and TCL appliances to add them to your cart.</p>
+        <p>Browse our ACs, refrigerators, LED TVs, and washing machines to fill your bag.</p>
         <a href="/catalog.html" class="btn btn-primary" style="margin-top:14px">Continue Shopping</a>
       </div>
     `;
@@ -114,7 +114,7 @@ function renderCartView() {
 
   const couponsHtml = activeCoupons.length
     ? `<div style="margin-top:16px;padding:14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-md)">
-        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Available Store Coupons (Click to Apply)</div>
+        <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px">Active Promo Codes (Click to Apply)</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           ${activeCoupons
             .map(
@@ -149,7 +149,7 @@ function renderCartView() {
           <button type="button" class="btn btn-dark btn-sm" onclick="applyCouponCode()">Apply</button>
         </div>
 
-        <!-- Loyalty Points Redemption (FR-254) -->
+        <!-- Loyalty points redemption option -->
         ${
           cartData.loyalty_points > 0
             ? `<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--green-soft);border-radius:8px;margin-bottom:14px;cursor:pointer;font-size:0.84rem">
@@ -292,7 +292,7 @@ async function finalizeOrder(payload) {
     window.updateHeaderBadges();
     RES.toast(res.message, "success");
 
-    // Fetch full order record to render the instant confirmation + printable invoice (FR-121 / FR-132)
+    // Fetch full order record to show confirmation and printable invoice
     const detail = await RES.api(`/api/orders/${res.order_id}`);
     renderOrderConfirmationInvoice(detail.order);
   } catch (err) {
@@ -319,9 +319,12 @@ function renderOrderConfirmationInvoice(order) {
 
       <div class="invoice-sheet">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;gap:12px">
-          <div>
-            <h2 style="margin:0;font-size:1.35rem;color:var(--brand)">RANA ELECTRONICS</h2>
-            <div style="font-size:0.84rem;color:var(--ink-soft)">Rana Traders (Private) Ltd • KallurKot, Punjab • 0300-7780200</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div>${RES.rtLogoSvg(38)}</div>
+            <div>
+              <h2 style="margin:0;font-size:1.3rem;color:var(--brand)">RANA TRADERS</h2>
+              <div style="font-size:0.84rem;color:var(--ink-soft)">Rana Traders (Private) Ltd • KallurKot, Punjab • 0300-7780200</div>
+            </div>
           </div>
           <div style="text-align:right">
             <div style="font-size:1.1rem;font-weight:800">PAYMENT INVOICE</div>

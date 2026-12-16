@@ -62,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         body: { email: resetEmailCache },
       });
       RES.toast(res.message, "success");
-      document.getElementById("fp-demo-banner").innerHTML = `Verification code sent! (Offline/Demo code: <strong>${RES.escapeHtml(res.demo_reset_code)}</strong>)`;
+      document.getElementById("fp-code-banner").innerHTML = `Your 6-digit password reset code is ready: <strong>${RES.escapeHtml(res.verification_code)}</strong> (valid for 20 minutes).`;
       document.getElementById("forgot-reset-form").style.display = "block";
     } catch (err) {
       RES.toast(err.message, "error");

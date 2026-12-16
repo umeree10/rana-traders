@@ -1,10 +1,6 @@
 /*
- * Product Detail Page:
- *  - Multi-image gallery switcher
- *  - Live Monthly WAPDA Electricity Bill Estimator (FR-236 to FR-240)
- *  - Add to Cart, Wishlist, Compare, and Price Drop Alert modal
- *  - Verified Buyer Reviews & Ratings (FR-169 to FR-177)
- *  - Related Appliances
+ * Product detail page: photo gallery, WAPDA electricity bill estimator,
+ * cart/wishlist/compare/price-alert controls, verified buyer reviews, and related items.
  */
 
 let currentProduct = null;
@@ -49,7 +45,7 @@ async function loadProductPage(id) {
     currentProduct = data.product;
     currentTariff = Number(data.tariff_rate || 48.5);
     const p = currentProduct;
-    document.title = `${p.item_name} — Rana Electronics`;
+    document.title = `${p.item_name} — Rana Traders`;
 
     document.getElementById("prod-breadcrumb").innerHTML = `
       <a href="/index.html">Home</a> <span>/</span>
@@ -98,7 +94,7 @@ async function loadProductPage(id) {
           </div>
         </div>
         <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:10px">
-          Formula: (Wattage × Daily Hours × 30) / 1000 × Current WAPDA Tariff Rate. Admin updates tariff rate live from Admin Panel.
+          Estimated using (Wattage × Daily Hours × 30) / 1000 × current WAPDA per-unit tariff rate.
         </div>
       </div>
     `
@@ -196,7 +192,7 @@ async function loadProductPage(id) {
         </table>
       </section>
 
-      <!-- Verified Customer Reviews (Module 8) -->
+      <!-- Verified Customer Reviews -->
       <section style="padding:20px 0 42px;border-top:1px solid var(--border)">
         <h2 class="section-title" style="margin-bottom:20px">Verified Customer Reviews</h2>
         <div class="reviews-grid">

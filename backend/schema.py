@@ -1124,7 +1124,7 @@ def _seed_initial_data():
         """
         INSERT INTO notifications (user_id, type, channel, title, message, is_read, sent_at, status)
         VALUES (?, 'Order Confirmation', 'Email', 'Order RES-2026-1001 Delivered',
-                'Your Haier 1.5 Ton Inverter AC has been delivered. Thank you for shopping with Rana Electronics!', 1, '2026-11-22 15:40:00', 'Sent')
+                'Your Haier 1.5 Ton Inverter AC has been delivered. Thank you for shopping with Rana Traders!', 1, '2026-11-22 15:40:00', 'Sent')
         """,
         (cust1_id,),
     )
@@ -1141,7 +1141,7 @@ def _seed_initial_data():
     faqs_data = [
         (
             "Orders & Delivery",
-            "Which cities does Rana Electronics deliver to?",
+            "Which cities does Rana Traders deliver to?",
             "We deliver across KallurKot, Bhakkar, Mianwali, Islamabad, Rawalpindi, Lahore, Faisalabad, and major cities across Punjab and Pakistan via our dedicated delivery fleet.",
         ),
         (

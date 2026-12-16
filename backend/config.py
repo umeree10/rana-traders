@@ -36,7 +36,7 @@ class Config:
     SMTP_FROM = os.getenv("SMTP_FROM", "support@ranatraders.pk").strip()
 
     # Store contact info used in invoices and support section
-    STORE_NAME = "Rana Electronics"
+    STORE_NAME = "Rana Traders"
     STORE_COMPANY = "Rana Traders (Private) Ltd"
     STORE_ADDRESS = "574C+W49, Main Bazaar, KallurKot, Punjab, Pakistan"
     STORE_PHONE = "0300-7780200"
