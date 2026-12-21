@@ -734,96 +734,97 @@
     @media (max-width: 780px) { .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
     @media (max-width: 460px) { .product-grid { grid-template-columns: 1fr; } }
     /* =====================================================================
-       6. HOMEPAGE — VARIED SECTION COMPOSITIONS & ASYMMETRICAL RHYTHM
+       6. HOMEPAGE — LARGE FULL-WIDTH SHOWROOM BANNER & CLEAN MINIMAL BANDS
        ===================================================================== */
 
-    /* Hero: 45/55 Editorial Split — fits cleanly above the fold on standard laptops */
-    .hero-section { background: var(--surface); border-bottom: 1px solid var(--border); }
-    .hero-slider { position: relative; }
-    .hero-track { position: relative; }
-    .hero-slide { display: none; }
-    .hero-slide.active {
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      gap: 44px;
-      align-items: center;
-      padding: 36px 0 32px;
+    /* Large full-bleed hero banner — big sharp appliance photo with minimal text */
+    .hero-section { background: var(--bg); padding: 18px 0 0; }
+    .hero-slider {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #121418;
     }
-    .hero-content { max-width: 500px; }
-    .hero-kicker {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--brand-ink);
-      margin-bottom: 12px;
+    .hero-track { position: relative; }
+    .hero-slide { display: none; position: relative; height: clamp(340px, 44vw, 540px); }
+    .hero-slide.active { display: block; }
+
+    /* Full-size crisp banner photograph */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    /* Subtle dark gradient only on bottom-left so headline & button stay sharp */
+    .hero-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(12, 13, 16, 0.72) 0%, rgba(12, 13, 16, 0.28) 48%, rgba(12, 13, 16, 0.04) 100%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 42px 44px 58px;
+      max-width: 560px;
     }
     .hero-title {
-      margin: 0 0 14px;
-      font-size: clamp(1.85rem, 3vw, 2.6rem);
+      margin: 0 0 18px;
+      font-size: clamp(1.6rem, 3.1vw, 2.55rem);
       font-weight: 600;
-      letter-spacing: -0.032em;
+      letter-spacing: -0.03em;
       line-height: 1.1;
-      color: var(--ink);
+      color: #ffffff;
     }
-    .hero-desc { margin: 0 0 24px; font-size: 0.96rem; color: var(--ink-soft); line-height: 1.62; max-width: 440px; }
     .hero-cta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* Unwashed studio photography with subtle 1px frame */
-    .hero-visual {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: var(--bg-soft);
-    }
-    .hero-bg { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Quiet inline guarantees + minimal slide controls */
-    .hero-bar {
+    /* Clean compact controls docked inside bottom edge of banner */
+    .hero-nav-overlay {
+      position: absolute;
+      left: 44px;
+      right: 24px;
+      bottom: 18px;
+      z-index: 3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 13px 0 16px;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+      gap: 12px;
     }
-    .hero-guarantees {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-      font-size: 0.81rem;
-      color: var(--ink-soft);
-    }
-    .hero-guarantee-item { display: inline-flex; align-items: center; gap: 7px; }
-    .hero-guarantee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--brand); flex-shrink: 0; }
-
-    .hero-nav-controls { display: flex; align-items: center; gap: 10px; }
     .hero-controls { display: flex; align-items: center; gap: 6px; }
-    .hero-dot { width: 20px; height: 3px; border: none; background: var(--border-strong); padding: 0; transition: width var(--ease), background-color var(--ease); }
-    .hero-dot.active { width: 34px; background: var(--brand); }
+    .hero-dot { width: 22px; height: 3px; border: none; background: rgba(255, 255, 255, 0.42); padding: 0; transition: width var(--ease), background-color var(--ease); }
+    .hero-dot.active { width: 38px; background: #ffffff; }
+    .hero-arrows { display: flex; align-items: center; gap: 6px; }
     .hero-arrow {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(18, 20, 24, 0.58);
+      color: #ffffff;
       display: grid;
       place-items: center;
-      font-size: 1rem;
+      font-size: 1.1rem;
       line-height: 1;
     }
-    .hero-arrow:hover { border-color: var(--ink); background: var(--bg-soft); }
+    .hero-arrow:hover { background: var(--brand); border-color: var(--brand); }
 
     /* Balanced section cadence */
-    .section { padding: 52px 0; }
-    .section-compact { padding: 40px 0; }
+    .section { padding: 44px 0; }
+    .section-compact { padding: 32px 0; }
     .section-surface { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 
-    /* Department Bar: Auto-fitting single-row architectural tiles (ZERO orphan blank slot) */
+    /* Department Bar: Auto-fitting single-row tiles */
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
@@ -837,14 +838,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 90px;
+      min-height: 84px;
       transition: border-color var(--ease), background-color var(--ease);
     }
     .cat-card:hover { border-color: var(--ink); background: var(--bg-soft); }
-    .cat-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cat-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .cat-card-name { font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); line-height: 1.25; }
     .cat-arrow { font-size: 0.85rem; color: var(--ink-muted); flex-shrink: 0; transition: transform var(--ease), color var(--ease); }
-    .cat-card:hover .cat-arrow { transform: translate(2px, -2px); color: var(--brand); }
+    .cat-card:hover .cat-arrow { transform: translate(2px, -2px); color: var(--brand-ink); }
     .cat-card-count { font-size: 0.76rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
     /* Minimal underline filter tabs */
@@ -863,48 +864,36 @@
     .pill-tab:hover { color: var(--ink); }
     .pill-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand); }
 
-    /* Editorial Dark Tools Band — 5/7 Asymmetrical Split */
-    .tools-band {
+    /* Compact 3-Tile Quick Tools Strip (Zero long filler paragraphs) */
+    .tools-strip-band {
       background: #121418;
       color: #f2f1ed;
-      padding: 60px 0;
+      padding: 28px 0;
       border-top: 1px solid #232730;
       border-bottom: 1px solid #232730;
     }
-    .tools-split { display: grid; grid-template-columns: 5fr 7fr; gap: 52px; align-items: start; }
-    .tools-lead .section-eyebrow { color: #e5726e; }
-    .tools-lead .section-title { color: #f2f1ed; font-size: clamp(1.4rem, 2.2vw, 1.85rem); margin-bottom: 12px; }
-    .tools-lead p { margin: 0 0 24px; color: #9ea5b2; font-size: 0.92rem; line-height: 1.65; }
-
-    /* Live WAPDA Tariff Readout Box */
-    .tariff-readout {
-      border: 1px solid #262b35;
-      background: #181b21;
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-    }
-    .tariff-readout-label { font-size: 0.76rem; font-weight: 600; color: #9aa1ad; }
-    .tariff-readout-val { font-family: var(--font-display); font-size: 1.48rem; font-weight: 700; color: #ffffff; margin: 4px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-    .tariff-readout-note { font-size: 0.8rem; color: #8d94a0; line-height: 1.45; }
-
-    /* Clean 3-row interactive showroom ledger on the right (no robotic terminal indices) */
-    .tools-ledger { border-top: 1px solid #262b35; }
-    .tool-row {
+    .tools-strip-grid {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .tool-tile {
+      display: flex;
       align-items: center;
-      padding: 22px 0;
-      border-bottom: 1px solid #262b35;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px;
+      background: #181b21;
+      border: 1px solid #262b35;
+      border-radius: var(--radius-md);
       transition: border-color var(--ease);
     }
-    .tool-row:hover { border-bottom-color: #d8433e; }
-    .tool-row h3 { margin: 0 0 6px; font-size: 1.04rem; font-weight: 600; color: #f2f1ed; letter-spacing: -0.015em; }
-    .tool-row p { margin: 0; font-size: 0.88rem; color: #9ea5b2; line-height: 1.56; max-width: 490px; }
-    .tool-go { font-size: 0.83rem; font-weight: 600; color: #f2f1ed; white-space: nowrap; transition: color var(--ease), transform var(--ease); }
-    .tool-row:hover .tool-go { color: #e5726e; transform: translateX(3px); }
+    .tool-tile:hover { border-color: #d8433e; }
+    .tool-tile-title { font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; color: #f2f1ed; }
+    .tool-tile-meta { font-size: 0.8rem; color: #9ea5b2; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .tool-tile-go { font-size: 0.95rem; color: #e5726e; flex-shrink: 0; }
 
-    /* New Arrivals: Distinct 2-Column Horizontal Editorial Showcase (breaks 4-col grid monotony!) */
+    /* New Arrivals: 2-Column Horizontal Showcase */
     .latest-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -928,7 +917,7 @@
     }
     .latest-grid .product-title { min-height: 0; }
 
-    /* Quiet Single-Row Partner Brand Strip (no heavy 4x2 wall, zero orphan slots) */
+    /* Quiet Single-Row Partner Brand Strip */
     .brands-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
@@ -938,45 +927,46 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 14px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 3px;
       transition: border-color var(--ease), background-color var(--ease), color var(--ease);
     }
-    .brand-pill:hover { border-color: var(--ink); background: var(--surface); color: var(--brand); }
+    .brand-pill:hover { border-color: var(--ink); background: var(--surface); color: var(--brand-ink); }
     .brand-pill-name { font-family: var(--font-display); font-size: 0.94rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
     .brand-pill-count { font-size: 0.75rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
-    @media (max-width: 1024px) {
-      .hero-slide.active { grid-template-columns: 1fr; gap: 26px; padding: 28px 0 24px; }
-      .tools-split { grid-template-columns: 1fr; gap: 32px; }
+    @media (max-width: 980px) {
+      .tools-strip-grid { grid-template-columns: 1fr; }
       .latest-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 560px) {
-      .section { padding: 38px 0; }
-      .section-compact { padding: 30px 0; }
-      .tools-band { padding: 42px 0; }
-      .tool-row { grid-template-columns: 1fr; gap: 10px; }
+    @media (max-width: 640px) {
+      .hero-section { padding: 12px 0 0; }
+      .hero-slide { height: 290px; }
+      .hero-content { padding: 20px 20px 54px; }
+      .hero-title { margin-bottom: 12px; font-size: 1.4rem; }
+      .hero-nav-overlay { left: 20px; right: 16px; bottom: 14px; }
+      .section { padding: 34px 0; }
+      .section-compact { padding: 26px 0; }
       .latest-grid .product-card { flex-direction: column; }
       .latest-grid .product-media { width: 100%; aspect-ratio: 4 / 3; border-right: none; border-bottom: 1px solid var(--border); }
       .cat-grid { grid-template-columns: repeat(2, 1fr); }
       .brands-grid { grid-template-columns: repeat(2, 1fr); }
-      .hero-guarantees { gap: 12px; }
     }
   </style>
 </head>
 <body>
-  <!-- Top Showroom Info Strip (Edit showroom phone, location, or timings here) -->
+  <!-- Top Showroom Info Strip (Edit showroom phone or links here) -->
   <div class="utility-bar">
     <div class="container utility-inner">
       <div class="utility-left">
-        <span class="utility-item">Main Bazaar, KallurKot &middot; 0300-7780200 &middot; Open Daily 9 AM – 9 PM</span>
+        <span class="utility-item">Main Bazaar, KallurKot &middot; 0300-7780200</span>
       </div>
       <div class="utility-right">
         <a href="/compare.html">Compare</a>
         <a href="/account.html#orders">Track Order</a>
-        <a href="/support.html">Help &amp; FAQs</a>
+        <a href="/support.html">Help</a>
       </div>
     </div>
   </div>
@@ -987,10 +977,7 @@
       <!-- Brand Identity: Simplest RT Emblem + Store Name -->
       <a href="/index.html" class="brand-logo">
         <span class="rt-logo">RT</span>
-        <span class="brand-text">
-          <span class="brand-name">Rana Traders</span>
-          <span class="brand-sub">Home Appliances Showroom</span>
-        </span>
+        <span class="brand-name">Rana Traders</span>
       </a>
 
       <!-- Global Search Bar with Live Suggestions -->
@@ -1059,38 +1046,26 @@
   </header>
 
   <!-- ===================================================================
-       HERO: 45/55 Editorial Split (Typography Left / Crisp Studio Photo Right)
+       HERO: Large Full-Width Showroom Banner (Big Photo, Minimal Text)
        =================================================================== -->
   <section class="hero-section">
     <div class="container">
       <div class="hero-slider" id="hero-slider">
         <div class="hero-track" id="hero-track">
-          <!-- Fallback initial slide before live banners load from API -->
           <div class="hero-slide active">
+            <img class="hero-bg" src="/images/hero-ac.png" alt="Inverter Air Conditioners at Rana Traders" />
             <div class="hero-content">
-              <span class="hero-kicker">Rana Traders Showroom</span>
-              <h1 class="hero-title">Reliable Cooling &amp; Home Appliances Built for Pakistani Homes.</h1>
-              <p class="hero-desc">Compare models side-by-side, estimate your monthly WAPDA electricity bill, and order directly — no account required.</p>
+              <h1 class="hero-title">Inverter ACs &amp; Genuine Home Appliances</h1>
               <div class="hero-cta-row">
-                <a href="/catalog.html" class="btn btn-primary btn-lg">Explore Appliances</a>
-                <a href="/guide.html" class="btn btn-outline btn-lg">Buying Guide</a>
+                <a href="/catalog.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
               </div>
-            </div>
-            <div class="hero-visual">
-              <img class="hero-bg" src="/images/hero-ac.png" alt="Inverter Air Conditioners at Rana Traders" />
             </div>
           </div>
         </div>
 
-        <!-- Inline Showroom Guarantees + Minimal Slide Controls -->
-        <div class="hero-bar">
-          <div class="hero-guarantees">
-            <span class="hero-guarantee-item"><span class="hero-guarantee-dot"></span> Official Brand Warranty</span>
-            <span class="hero-guarantee-item"><span class="hero-guarantee-dot"></span> Own Delivery Fleet</span>
-            <span class="hero-guarantee-item"><span class="hero-guarantee-dot"></span> Guest Checkout (COD, JazzCash &amp; EasyPaisa)</span>
-          </div>
-          <div class="hero-nav-controls">
-            <div class="hero-controls" id="hero-dots"></div>
+        <div class="hero-nav-overlay">
+          <div class="hero-controls" id="hero-dots"></div>
+          <div class="hero-arrows">
             <button type="button" class="hero-arrow prev" id="hero-prev" aria-label="Previous slide">&#8249;</button>
             <button type="button" class="hero-arrow next" id="hero-next" aria-label="Next slide">&#8250;</button>
           </div>
@@ -1100,111 +1075,91 @@
   </section>
 
   <!-- ===================================================================
-       DEPARTMENTS: Compact Single-Row Category Bar
+       DEPARTMENTS
        =================================================================== -->
   <section class="section section-compact">
     <div class="container">
-      <div class="section-head" style="margin-bottom:16px">
+      <div class="section-head" style="margin-bottom:14px">
         <h2 class="section-title">Shop by Department</h2>
-        <a href="/catalog.html" class="btn btn-outline btn-sm">Full Catalog &rarr;</a>
+        <a href="/catalog.html" class="btn btn-outline btn-sm">All Appliances &rarr;</a>
       </div>
       <div class="cat-grid" id="home-categories"></div>
     </div>
   </section>
 
   <!-- ===================================================================
-       POPULAR APPLIANCES: 4-Column Studio Grid with Underline Department Tabs
+       POPULAR APPLIANCES
        =================================================================== -->
   <section class="section section-surface">
     <div class="container">
       <div class="section-head">
-        <div>
-          <h2 class="section-title">Popular Appliances</h2>
-          <p class="section-sub">Most requested models across our showroom and online counter.</p>
-        </div>
+        <h2 class="section-title">Popular Appliances</h2>
         <div class="pill-tabs" id="featured-tabs">
-          <button type="button" class="pill-tab active" data-cat="all">All Picks</button>
-          <button type="button" class="pill-tab" data-cat="air-conditioners">Air Conditioners</button>
-          <button type="button" class="pill-tab" data-cat="refrigerators">Refrigerators</button>
+          <button type="button" class="pill-tab active" data-cat="all">All</button>
+          <button type="button" class="pill-tab" data-cat="air-conditioners">ACs</button>
+          <button type="button" class="pill-tab" data-cat="refrigerators">Fridges</button>
           <button type="button" class="pill-tab" data-cat="led-tvs">LED TVs</button>
-          <button type="button" class="pill-tab" data-cat="washing-machines">Washing Machines</button>
+          <button type="button" class="pill-tab" data-cat="washing-machines">Washers</button>
         </div>
       </div>
       <div class="product-grid" id="featured-grid"></div>
       <div class="empty-state hidden" id="featured-empty">
         <h3>No featured items in this category yet</h3>
-        <a href="/catalog.html" class="btn btn-primary btn-sm" id="featured-empty-link" style="margin-top:10px">Browse Full Category</a>
+        <a href="/catalog.html" class="btn btn-primary btn-sm" id="featured-empty-link" style="margin-top:10px">Browse Category</a>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================
-       SHOWROOM TOOLS BAND: 5/7 Asymmetrical Editorial Split
+       QUICK TOOLS STRIP (Compact, Practical Shortcuts Only)
        =================================================================== -->
-  <section class="tools-band">
+  <section class="tools-strip-band">
     <div class="container">
-      <div class="tools-split">
-        <div class="tools-lead">
-          <div class="section-eyebrow">Showroom Tools</div>
-          <h2 class="section-title">Know What Fits Your Home Before You Spend.</h2>
-          <p>Every tool here answers the questions families ask at our KallurKot counter — monthly electricity running cost, room tonnage, and side-by-side warranty checks.</p>
-
-          <div class="tariff-readout">
-            <div class="tariff-readout-label">Active WAPDA Estimator Rate</div>
-            <div class="tariff-readout-val" id="home-tariff-val">Rs. 48.50/unit</div>
-            <div class="tariff-readout-note">Maintained by our showroom team and applied across every product page.</div>
+      <div class="tools-strip-grid">
+        <a href="/catalog.html?category=air-conditioners" class="tool-tile">
+          <div>
+            <div class="tool-tile-title">WAPDA Bill Estimator</div>
+            <div class="tool-tile-meta">Active rate: <span id="home-tariff-val">Rs. 48.50/unit</span></div>
           </div>
-        </div>
-
-        <div class="tools-ledger">
-          <a href="/catalog.html?category=air-conditioners" class="tool-row">
-            <div>
-              <h3>Monthly WAPDA Electricity Bill Estimator</h3>
-              <p>Slide daily usage hours on any AC, refrigerator, washer, or geyser to see estimated monthly kWh units and PKR running cost.</p>
-            </div>
-            <span class="tool-go">Try on ACs &rarr;</span>
-          </a>
-          <a href="/guide.html" class="tool-row">
-            <div>
-              <h3>4-Question Appliance Buying Guide</h3>
-              <p>Match your room square footage, household size, and budget against in-stock showroom models with clear match reasons.</p>
-            </div>
-            <span class="tool-go">Open Guide &rarr;</span>
-          </a>
-          <a href="/compare.html" class="tool-row">
-            <div>
-              <h3>3-Way Spec Comparison &amp; Price Drop Alerts</h3>
-              <p>Place up to three models side by side with differing specifications highlighted, or set a target budget to get notified.</p>
-            </div>
-            <span class="tool-go">Compare &rarr;</span>
-          </a>
-        </div>
+          <span class="tool-tile-go">&rarr;</span>
+        </a>
+        <a href="/guide.html" class="tool-tile">
+          <div>
+            <div class="tool-tile-title">Buying Guide</div>
+            <div class="tool-tile-meta">Match room size &amp; budget</div>
+          </div>
+          <span class="tool-tile-go">&rarr;</span>
+        </a>
+        <a href="/compare.html" class="tool-tile">
+          <div>
+            <div class="tool-tile-title">Compare Models</div>
+            <div class="tool-tile-meta">Side-by-side specs (up to 3)</div>
+          </div>
+          <span class="tool-tile-go">&rarr;</span>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- ===================================================================
-       NEW ARRIVALS: 2-Column Horizontal Editorial Showcase
+       NEW ARRIVALS
        =================================================================== -->
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <div>
-          <h2 class="section-title">New Arrivals</h2>
-          <p class="section-sub">Recently stocked factory-sealed appliances ready for dispatch.</p>
-        </div>
-        <a href="/catalog.html?sort=newest" class="btn btn-outline btn-sm">View All New &rarr;</a>
+        <h2 class="section-title">New Arrivals</h2>
+        <a href="/catalog.html?sort=newest" class="btn btn-outline btn-sm">View All &rarr;</a>
       </div>
       <div class="latest-grid" id="latest-grid"></div>
     </div>
   </section>
 
   <!-- ===================================================================
-       AUTHORIZED BRANDS: Quiet Single-Row Partner Strip
+       AUTHORIZED BRANDS
        =================================================================== -->
   <section class="section section-compact section-surface">
     <div class="container">
-      <div class="section-head" style="margin-bottom:16px">
+      <div class="section-head" style="margin-bottom:14px">
         <h2 class="section-title">Authorized Brands</h2>
       </div>
       <div class="brands-grid" id="home-brands"></div>
@@ -1218,18 +1173,12 @@
         <div>
           <div class="brand-logo" style="margin-bottom:14px">
             <span class="rt-logo">RT</span>
-            <span class="brand-text">
-              <span class="brand-name" style="color:#f2f1ed">Rana Traders</span>
-              <span class="brand-sub" style="color:#7e8592">Rana Traders (Private) Ltd</span>
-            </span>
+            <span class="brand-name" style="color:#f2f1ed">Rana Traders</span>
           </div>
-          <p style="font-size:0.86rem;color:#8f96a3;margin:0 0 16px;max-width:320px;line-height:1.6">
-            Authorized home-appliance showroom serving KallurKot, Punjab, and nationwide buyers with factory-sealed stock and transparent running-cost estimates.
-          </p>
-          <div style="font-size:0.82rem;color:#a7adb7;display:flex;flex-direction:column;gap:4px">
-            <span>574C+W49, Main Bazaar, KallurKot, Punjab</span>
-            <span>WhatsApp &amp; Helpline: 0300-7780200</span>
-            <span>Monday – Sunday, 9:00 AM – 9:00 PM</span>
+          <div style="font-size:0.84rem;color:#a7adb7;display:flex;flex-direction:column;gap:5px">
+            <span>Main Bazaar, KallurKot, Punjab</span>
+            <span>Helpline / WhatsApp: 0300-7780200</span>
+            <span>Daily 9:00 AM – 9:00 PM</span>
           </div>
         </div>
 
@@ -1387,17 +1336,12 @@
   <!-- Template: Hero Banner Slide (Cloned by home.js) -->
   <template id="tpl-hero-slide">
     <div class="hero-slide">
+      <img class="hero-bg" src="" alt="" />
       <div class="hero-content">
-        <span class="hero-kicker"></span>
         <h1 class="hero-title"></h1>
-        <p class="hero-desc"></p>
         <div class="hero-cta-row">
           <a href="/catalog.html" class="btn btn-primary btn-lg hero-cta-link">Shop Now</a>
-          <a href="/guide.html" class="btn btn-outline btn-lg">Buying Guide</a>
         </div>
-      </div>
-      <div class="hero-visual">
-        <img class="hero-bg" src="" alt="" />
       </div>
     </div>
   </template>

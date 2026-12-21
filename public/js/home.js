@@ -56,9 +56,11 @@ function renderHeroBanners(banners) {
     bg.src = b.image_path;
     bg.alt = b.title || "Showroom Banner";
 
-    slideFrag.querySelector(".hero-kicker").textContent = b.badge_text || "FEATURED";
+    const kicker = slideFrag.querySelector(".hero-kicker");
+    if (kicker) kicker.textContent = b.badge_text || "";
     slideFrag.querySelector(".hero-title").textContent = b.title || "";
-    slideFrag.querySelector(".hero-desc").textContent = b.subtitle || "";
+    const desc = slideFrag.querySelector(".hero-desc");
+    if (desc) desc.textContent = b.subtitle || "";
 
     const cta = slideFrag.querySelector(".hero-cta-link");
     cta.href = b.cta_link || "/catalog.html";
