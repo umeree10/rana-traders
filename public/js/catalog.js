@@ -1,6 +1,7 @@
 /*
  * Catalog Page Script (Pure JavaScript, Zero HTML)
- * Handles sidebar filters, URL query syncing, sorting, and rendering product cards.
+ * Handles sidebar filters, mobile 3-line hamburger filter drawer,
+ * URL query syncing, sorting, and rendering product cards.
  */
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -9,14 +10,50 @@ document.addEventListener("DOMContentLoaded", async function () {
   readQueryParamsIntoForm();
   await loadCatalog();
 
+  // Mobile 3-line hamburger button and slide-out filter drawer controls
+  const sidebar = document.getElementById("filter-sidebar");
+  const backdrop = document.getElementById("filter-drawer-backdrop");
+  const openBtn = document.getElementById("open-filters-btn");
+  const closeBtn = document.getElementById("close-filters-btn");
+
+  function openFilterDrawer() {
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.add("open");
+    backdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+    if (openBtn) openBtn.setAttribute("aria-expanded", "true");
+  }
+
+  function closeFilterDrawer() {
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.remove("open");
+    backdrop.classList.remove("open");
+    document.body.style.overflow = "";
+    if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (openBtn) openBtn.addEventListener("click", openFilterDrawer);
+  if (closeBtn) closeBtn.addEventListener("click", closeFilterDrawer);
+  if (backdrop) backdrop.addEventListener("click", closeFilterDrawer);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeFilterDrawer();
+  });
+
   const instantIds = ["f-category", "f-brand", "f-capacity", "f-rating", "f-instock", "f-sort"];
   instantIds.forEach(function (id) {
     document.getElementById(id).addEventListener("change", loadCatalog);
   });
 
-  document.getElementById("apply-filters-btn").addEventListener("click", loadCatalog);
+  document.getElementById("apply-filters-btn").addEventListener("click", function () {
+    loadCatalog();
+    closeFilterDrawer();
+  });
+
   document.getElementById("f-q").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") loadCatalog();
+    if (e.key === "Enter") {
+      loadCatalog();
+      closeFilterDrawer();
+    }
   });
 
   function resetAllFilters() {
@@ -31,6 +68,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.getElementById("f-sort").value = "featured";
     window.history.replaceState({}, "", "/catalog.html");
     loadCatalog();
+    closeFilterDrawer();
   }
 
   document.getElementById("clear-filters-btn").addEventListener("click", resetAllFilters);
@@ -61,6 +99,14 @@ function readQueryParamsIntoForm() {
   if (params.get("sort")) document.getElementById("f-sort").value = params.get("sort");
 }
 
+// Updates the small active filter badge shown on the mobile hamburger button
+function updateActiveFilterCount(count) {
+  const badge = document.getElementById("active-filter-count");
+  if (!badge) return;
+  badge.textContent = String(count);
+  badge.classList.toggle("hidden", count === 0);
+}
+
 // Fetches filtered/sorted appliances from /api/products and renders each card
 async function loadCatalog() {
   const params = new URLSearchParams();
@@ -74,15 +120,17 @@ async function loadCatalog() {
   const inStock = document.getElementById("f-instock").checked;
   const sort = document.getElementById("f-sort").value;
 
-  if (q) params.set("q", q);
-  if (cat) params.set("category", cat);
-  if (brand) params.set("brand", brand);
-  if (cap) params.set("capacity", cap);
-  if (minP) params.set("min_price", minP);
-  if (maxP) params.set("max_price", maxP);
-  if (minR) params.set("min_rating", minR);
-  if (inStock) params.set("in_stock", "1");
+  let activeCount = 0;
+  if (q) { params.set("q", q); activeCount++; }
+  if (cat) { params.set("category", cat); activeCount++; }
+  if (brand) { params.set("brand", brand); activeCount++; }
+  if (cap) { params.set("capacity", cap); activeCount++; }
+  if (minP) { params.set("min_price", minP); activeCount++; }
+  if (maxP) { params.set("max_price", maxP); activeCount++; }
+  if (minR) { params.set("min_rating", minR); activeCount++; }
+  if (inStock) { params.set("in_stock", "1"); activeCount++; }
   if (sort) params.set("sort", sort);
+  updateActiveFilterCount(activeCount);
 
   const catSel = document.getElementById("f-category");
   const catText = catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent.split(" (")[0] : "All Appliances";

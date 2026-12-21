@@ -734,20 +734,51 @@
     @media (max-width: 780px) { .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
     @media (max-width: 460px) { .product-grid { grid-template-columns: 1fr; } }
     /* =====================================================================
-       6. CATALOG — STICKY FILTER RAIL & 3-COLUMN STUDIO GRID
+       6. CATALOG — STICKY FILTER RAIL (DESKTOP) & 3-LINE HAMBURGER DRAWER (MOBILE)
        ===================================================================== */
     .catalog-layout { display: grid; grid-template-columns: 256px 1fr; gap: 28px; padding: 28px 0 60px; align-items: start; }
     .filter-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; position: sticky; top: 110px; }
+    .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .filter-head-actions { display: flex; align-items: center; gap: 6px; }
+    .filter-close-btn { display: none; }
+    .filter-drawer-backdrop { display: none; }
+    .filter-hamburger-btn { display: none; }
     .filter-block { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
     .filter-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .filter-title { margin: 0 0 7px; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
     .price-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .catalog-toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
+    /* Small screens: collapse filter sidebar into a slide-out drawer toggled by the 3-line hamburger button */
     @media (max-width: 980px) {
-      .catalog-layout { grid-template-columns: 1fr; gap: 20px; }
-      .filter-sidebar { position: static; }
+      .catalog-layout { grid-template-columns: 1fr; gap: 20px; padding-top: 20px; }
+      .filter-hamburger-btn { display: inline-flex; }
+      .filter-close-btn { display: grid; }
+      .filter-drawer-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(13, 14, 17, 0.54);
+        z-index: 135;
+      }
+      .filter-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(312px, 86vw);
+        z-index: 140;
+        border-radius: 0;
+        border: none;
+        border-right: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-modal);
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      .filter-sidebar.open { transform: translateX(0); }
       .catalog-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     }
     @media (max-width: 480px) {
@@ -854,12 +885,18 @@
     </div>
   </div>
 
+  <!-- Dark backdrop behind the mobile filter drawer -->
+  <div class="filter-drawer-backdrop" id="filter-drawer-backdrop" aria-hidden="true"></div>
+
   <main class="container catalog-layout">
-    <!-- Left Filter Rail (All inputs wired inside catalog.js) -->
-    <aside class="filter-sidebar">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-        <strong style="font-size:0.92rem">Filters</strong>
-        <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn">Reset</button>
+    <!-- Left Filter Rail on Desktop / Slide-out Drawer on Small Devices (Wired in catalog.js) -->
+    <aside class="filter-sidebar" id="filter-sidebar" aria-label="Product Filters">
+      <div class="filter-head">
+        <strong style="font-size:0.94rem">Filters</strong>
+        <div class="filter-head-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-filters-btn">Reset</button>
+          <button type="button" class="modal-close filter-close-btn" id="close-filters-btn" aria-label="Close Filters">&times;</button>
+        </div>
       </div>
 
       <div class="filter-block">
@@ -904,7 +941,19 @@
     <!-- Right Catalog Results -->
     <section>
       <div class="catalog-toolbar">
-        <div id="catalog-count" class="num" style="font-size:0.86rem;color:var(--ink-soft);font-weight:500">Loading appliances...</div>
+        <div class="catalog-toolbar-left">
+          <!-- 3-line Hamburger Button shown on small devices to open Filters drawer -->
+          <button type="button" class="btn btn-outline btn-sm filter-hamburger-btn" id="open-filters-btn" aria-controls="filter-sidebar" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <span>Filters</span>
+            <span class="count-pill hidden" id="active-filter-count" style="position:static">0</span>
+          </button>
+          <div id="catalog-count" class="num" style="font-size:0.86rem;color:var(--ink-soft);font-weight:500">Loading appliances...</div>
+        </div>
         <div style="display:flex;align-items:center;gap:10px">
           <label for="f-sort" style="font-size:0.82rem;color:var(--ink-muted);font-weight:500">Sort by</label>
           <select class="select" id="f-sort" style="width:auto;min-width:170px">
