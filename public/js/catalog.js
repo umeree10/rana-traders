@@ -1,26 +1,25 @@
 /*
- * Catalog page logic: syncs URL query params with sidebar filters,
- * fetches dynamic filtered & sorted results, and renders clean empty states.
+ * Catalog Page Script (Pure JavaScript, Zero HTML)
+ * Handles sidebar filters, URL query syncing, sorting, and rendering product cards.
  */
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", async function () {
   await initStoreLayout();
   await populateFilterDropdowns();
   readQueryParamsIntoForm();
   await loadCatalog();
 
-  // Trigger instant updates when dropdowns or checkboxes change
-  ["f-category", "f-brand", "f-capacity", "f-rating", "f-instock", "f-sort"].forEach((id) => {
-    document.getElementById(id).addEventListener("change", () => loadCatalog());
+  const instantIds = ["f-category", "f-brand", "f-capacity", "f-rating", "f-instock", "f-sort"];
+  instantIds.forEach(function (id) {
+    document.getElementById(id).addEventListener("change", loadCatalog);
   });
 
-  document.getElementById("apply-filters-btn").addEventListener("click", () => loadCatalog());
-
-  document.getElementById("f-q").addEventListener("keydown", (e) => {
+  document.getElementById("apply-filters-btn").addEventListener("click", loadCatalog);
+  document.getElementById("f-q").addEventListener("keydown", function (e) {
     if (e.key === "Enter") loadCatalog();
   });
 
-  document.getElementById("clear-filters-btn").addEventListener("click", () => {
+  function resetAllFilters() {
     document.getElementById("f-q").value = "";
     document.getElementById("f-category").value = "";
     document.getElementById("f-brand").value = "";
@@ -32,23 +31,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("f-sort").value = "featured";
     window.history.replaceState({}, "", "/catalog.html");
     loadCatalog();
-  });
+  }
+
+  document.getElementById("clear-filters-btn").addEventListener("click", resetAllFilters);
+  document.getElementById("catalog-empty-reset").addEventListener("click", resetAllFilters);
 });
 
+// Loads dropdown lists for Categories and Brands from the backend
 async function populateFilterDropdowns() {
-  const [catRes, brandRes] = await Promise.all([RES.api("/api/categories"), RES.api("/api/brands")]);
+  const results = await Promise.all([RES.api("/api/categories"), RES.api("/api/brands")]);
   const catSel = document.getElementById("f-category");
   const brandSel = document.getElementById("f-brand");
 
-  (catRes.categories || []).forEach((c) => {
-    catSel.insertAdjacentHTML("beforeend", `<option value="${RES.escapeHtml(c.slug)}">${RES.escapeHtml(c.category_name)} (${c.product_count})</option>`);
+  (results[0].categories || []).forEach(function (c) {
+    catSel.add(new Option(c.category_name + " (" + c.product_count + ")", c.slug));
   });
 
-  (brandRes.brands || []).forEach((b) => {
-    brandSel.insertAdjacentHTML("beforeend", `<option value="${RES.escapeHtml(b.brand_name)}">${RES.escapeHtml(b.brand_name)} (${b.product_count})</option>`);
+  (results[1].brands || []).forEach(function (b) {
+    brandSel.add(new Option(b.brand_name + " (" + b.product_count + ")", b.brand_name));
   });
 }
 
+// Copies URL parameters like ?category=air-conditioners into the sidebar filter inputs
 function readQueryParamsIntoForm() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("q")) document.getElementById("f-q").value = params.get("q");
@@ -57,6 +61,7 @@ function readQueryParamsIntoForm() {
   if (params.get("sort")) document.getElementById("f-sort").value = params.get("sort");
 }
 
+// Fetches filtered/sorted appliances from /api/products and renders each card
 async function loadCatalog() {
   const params = new URLSearchParams();
   const q = document.getElementById("f-q").value.trim();
@@ -79,40 +84,39 @@ async function loadCatalog() {
   if (inStock) params.set("in_stock", "1");
   if (sort) params.set("sort", sort);
 
-  // Update page title based on active filter
-  const catText = document.getElementById("f-category").selectedOptions[0]?.textContent.split(" (")[0] || "All Appliances";
-  const heading = q ? `Search Results for "${q}"` : brand ? `${brand} Appliances` : cat ? catText : "Browse Home Appliances";
+  const catSel = document.getElementById("f-category");
+  const catText = catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent.split(" (")[0] : "All Appliances";
+  const heading = q ? 'Search Results for "' + q + '"' : brand ? brand + " Appliances" : cat ? catText : "Browse Home Appliances";
+
   document.getElementById("catalog-heading").textContent = heading;
   document.getElementById("catalog-crumb").textContent = heading;
 
   const grid = document.getElementById("catalog-grid");
+  const empty = document.getElementById("catalog-empty");
   const countEl = document.getElementById("catalog-count");
 
   try {
-    const data = await RES.api(`/api/products?${params.toString()}`);
+    const data = await RES.api("/api/products?" + params.toString());
 
-    // Populate capacity dropdown once from real inventory
     const capSel = document.getElementById("f-capacity");
     if (capSel.options.length <= 1 && data.capacities) {
-      data.capacities.forEach((c) => {
-        capSel.insertAdjacentHTML("beforeend", `<option value="${RES.escapeHtml(c)}">${RES.escapeHtml(c)}</option>`);
+      data.capacities.forEach(function (c) {
+        capSel.add(new Option(c, c));
       });
     }
 
-    countEl.textContent = `Showing ${data.total} appliance${data.total === 1 ? "" : "s"}`;
+    countEl.textContent = "Showing " + data.total + (data.total === 1 ? " appliance" : " appliances");
+    grid.replaceChildren();
 
-    if (!data.products.length) {
-      grid.innerHTML = `
-        <div class="empty-state" style="grid-column:1/-1">
-          <h3>No Products Found</h3>
-          <p>Try widening your price range or clearing a filter to see more authentic appliances.</p>
-          <button type="button" class="btn btn-primary btn-sm" style="margin-top:10px" onclick="document.getElementById('clear-filters-btn').click()">Clear All Filters</button>
-        </div>
-      `;
+    if (!data.products || !data.products.length) {
+      empty.classList.remove("hidden");
       return;
     }
 
-    grid.innerHTML = data.products.map((p) => RES.productCardHtml(p)).join("");
+    empty.classList.add("hidden");
+    data.products.forEach(function (p) {
+      grid.appendChild(RES.buildProductCard(p));
+    });
   } catch (err) {
     RES.toast(err.message, "error");
   }

@@ -81,9 +81,10 @@ def dashboard_summary():
     recent_orders = query_all(
         """
         SELECT o.order_id, o.order_number, o.total_amount, o.status, o.created_at,
-               u.full_name AS customer_name, p.payment_method
+               COALESCE(NULLIF(o.customer_name, ''), u.full_name, 'Guest Customer') AS customer_name,
+               p.payment_method
         FROM orders o
-        JOIN users u ON u.user_id = o.user_id
+        LEFT JOIN users u ON u.user_id = o.user_id
         LEFT JOIN payments p ON p.order_id = o.order_id
         ORDER BY o.order_id DESC
         LIMIT 8
@@ -324,7 +325,7 @@ def admin_list_items():
     )
 
     for r in rows:
-        imgs = query_all("SELECT image_path FROM item_images WHERE item_id = ? ORDER BY is_primary DESC", (r["item_id"],))
+        imgs = query_all("SELECT image_path FROM item_images WHERE item_id = ? ORDER BY is_primary DESC, image_id ASC", (r["item_id"],))
         r["images"] = [im["image_path"] for im in imgs]
         try:
             r["specs"] = json.loads(r.get("specs_json") or "{}")
@@ -559,7 +560,7 @@ def admin_list_orders():
         params.append(status)
     if q:
         like = f"%{q}%"
-        where.append("(LOWER(o.order_number) LIKE LOWER(?) OR LOWER(u.full_name) LIKE LOWER(?) OR LOWER(u.email) LIKE LOWER(?))")
+        where.append("(LOWER(o.order_number) LIKE LOWER(?) OR LOWER(COALESCE(NULLIF(o.customer_name, ''), u.full_name, '')) LIKE LOWER(?) OR LOWER(COALESCE(NULLIF(o.customer_email, ''), u.email, '')) LIKE LOWER(?))")
         params.extend([like, like, like])
     if start_date:
         where.append("SUBSTR(o.created_at, 1, 10) >= ?")
@@ -570,11 +571,13 @@ def admin_list_orders():
 
     rows = query_all(
         f"""
-        SELECT o.*, u.full_name AS customer_name, u.email AS customer_email,
+        SELECT o.*,
+               COALESCE(NULLIF(o.customer_name, ''), u.full_name, 'Guest Customer') AS customer_name,
+               COALESCE(NULLIF(o.customer_email, ''), u.email, '') AS customer_email,
                p.payment_method, p.transaction_id, p.status AS payment_status,
                od.driver_id, d.full_name AS driver_name, od.delivery_status
         FROM orders o
-        JOIN users u ON u.user_id = o.user_id
+        LEFT JOIN users u ON u.user_id = o.user_id
         LEFT JOIN payments p ON p.order_id = o.order_id
         LEFT JOIN order_drivers od ON od.order_id = o.order_id
         LEFT JOIN drivers d ON d.driver_id = od.driver_id
@@ -598,8 +601,10 @@ def admin_update_order_status(order_id):
 
     order = query_one(
         """
-        SELECT o.*, u.email AS customer_email, u.full_name AS customer_name
-        FROM orders o JOIN users u ON u.user_id = o.user_id
+        SELECT o.*,
+               COALESCE(NULLIF(o.customer_email, ''), u.email, '') AS customer_email,
+               COALESCE(NULLIF(o.customer_name, ''), u.full_name, 'Guest Customer') AS customer_name
+        FROM orders o LEFT JOIN users u ON u.user_id = o.user_id
         WHERE o.order_id = ?
         """,
         (order_id,),
@@ -619,23 +624,23 @@ def admin_update_order_status(order_id):
             )
             execute("UPDATE drivers SET status = 'Available' WHERE driver_id = ?", (assign["driver_id"],))
 
-    # Send Email notification (+ SMS log for Out for Delivery / Delivered per FR-260 & FR-261)
-    send_and_log_notification(
-        order["user_id"],
-        "Order Status",
-        f"Order {order['order_number']} is now {new_status}",
-        f"Hello {order['customer_name']}, your Rana Traders order {order['order_number']} status was updated to '{new_status}'.",
-        channel="Email",
-        recipient_email=order["customer_email"],
-    )
-    if new_status in ("Out for Delivery", "Delivered"):
+    if order["user_id"]:
         send_and_log_notification(
             order["user_id"],
-            "Delivery Alert",
-            f"SMS Alert: Order {order['order_number']} {new_status}",
-            f"Rana Traders SMS: Order {order['order_number']} is {new_status}. Helpline: 0300-7780200.",
-            channel="SMS",
+            "Order Status",
+            f"Order {order['order_number']} is now {new_status}",
+            f"Hello {order['customer_name']}, your Rana Traders order {order['order_number']} status was updated to '{new_status}'.",
+            channel="Email",
+            recipient_email=order["customer_email"],
         )
+        if new_status in ("Out for Delivery", "Delivered"):
+            send_and_log_notification(
+                order["user_id"],
+                "Delivery Alert",
+                f"SMS Alert: Order {order['order_number']} {new_status}",
+                f"Rana Traders SMS: Order {order['order_number']} is {new_status}. Helpline: 0300-7780200.",
+                channel="SMS",
+            )
 
     return jsonify({"message": f"Order {order['order_number']} updated to {new_status}."}), 200
 
@@ -739,8 +744,10 @@ def admin_assign_driver(order_id):
 
     order = query_one(
         """
-        SELECT o.*, u.email AS customer_email, u.full_name AS customer_name
-        FROM orders o JOIN users u ON u.user_id = o.user_id WHERE o.order_id = ?
+        SELECT o.*,
+               COALESCE(NULLIF(o.customer_email, ''), u.email, '') AS customer_email,
+               COALESCE(NULLIF(o.customer_name, ''), u.full_name, 'Guest Customer') AS customer_name
+        FROM orders o LEFT JOIN users u ON u.user_id = o.user_id WHERE o.order_id = ?
         """,
         (order_id,),
     )
@@ -760,14 +767,15 @@ def admin_assign_driver(order_id):
     execute("UPDATE drivers SET status = 'On Delivery' WHERE driver_id = ?", (driver_id,))
     execute("UPDATE orders SET status = 'Out for Delivery' WHERE order_id = ?", (order_id,))
 
-    send_and_log_notification(
-        order["user_id"],
-        "Delivery Alert",
-        f"Driver Assigned to Order {order['order_number']}",
-        f"Your order {order['order_number']} is Out for Delivery with driver {driver['full_name']} ({driver['phone']}, Vehicle {driver['vehicle_number']}).",
-        channel="SMS",
-        recipient_email=order["customer_email"],
-    )
+    if order["user_id"]:
+        send_and_log_notification(
+            order["user_id"],
+            "Delivery Alert",
+            f"Driver Assigned to Order {order['order_number']}",
+            f"Your order {order['order_number']} is Out for Delivery with driver {driver['full_name']} ({driver['phone']}, Vehicle {driver['vehicle_number']}).",
+            channel="SMS",
+            recipient_email=order["customer_email"],
+        )
     return jsonify({"message": f"Order {order['order_number']} assigned to {driver['full_name']} (Out for Delivery)."}), 200
 
 
@@ -783,7 +791,7 @@ def admin_confirm_delivery(driver_id):
         return jsonify({"error": "This driver has no active delivery to confirm."}), 400
 
     order = query_one(
-        "SELECT o.*, u.email AS customer_email FROM orders o JOIN users u ON u.user_id = o.user_id WHERE o.order_id = ?",
+        "SELECT o.*, COALESCE(NULLIF(o.customer_email, ''), u.email, '') AS customer_email FROM orders o LEFT JOIN users u ON u.user_id = o.user_id WHERE o.order_id = ?",
         (assign["order_id"],),
     )
     ts = now_str()
@@ -792,7 +800,7 @@ def admin_confirm_delivery(driver_id):
     execute("UPDATE orders SET status = 'Delivered' WHERE order_id = ?", (assign["order_id"],))
     execute("UPDATE payments SET status = 'Paid', paid_at = COALESCE(paid_at, ?) WHERE order_id = ?", (ts, assign["order_id"]))
 
-    if order:
+    if order and order["user_id"]:
         send_and_log_notification(
             order["user_id"],
             "Delivery Alert",

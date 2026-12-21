@@ -16,7 +16,7 @@ from backend.auth import (
     validate_password_strength,
     verify_password,
 )
-from backend.db import execute, insert_and_get_id, query_one
+from backend.db import execute, insert_and_get_id, query_all, query_one
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -76,7 +76,7 @@ def register():
     insert_and_get_id(
         """
         INSERT INTO loyalty_transactions (user_id, order_id, points_earned, points_redeemed, transaction_type, note, created_at)
-        VALUES (?, NULL, 50, 0, 'Welcome Bonus', 'Welcome gift for joining Rana Electronics', ?)
+        VALUES (?, NULL, 50, 0, 'Welcome Bonus', 'Welcome gift for joining Rana Traders', ?)
         """,
         (user_id, now_str()),
         pk_col="points_id",
@@ -158,8 +158,13 @@ def me():
         "SELECT COUNT(*) AS cnt FROM notifications WHERE user_id = ? AND is_read = 0",
         (user["user_id"],),
     )
+    wl_rows = query_all("SELECT item_id FROM wishlists WHERE user_id = ?", (user["user_id"],))
+    wishlist_ids = [int(r["item_id"]) for r in wl_rows]
+
     user_data = dict(user)
     user_data["unread_notifications"] = int(unread["cnt"]) if unread else 0
+    user_data["wishlist_ids"] = wishlist_ids
+    user_data["wishlist_count"] = len(wishlist_ids)
     return jsonify({"authenticated": True, "user": user_data}), 200
 
 

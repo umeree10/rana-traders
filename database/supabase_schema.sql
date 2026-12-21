@@ -108,7 +108,9 @@ CREATE TABLE IF NOT EXISTS public.coupons (
 CREATE TABLE IF NOT EXISTS public.orders (
     order_id SERIAL PRIMARY KEY,
     order_number VARCHAR(30) NOT NULL UNIQUE,
-    user_id INTEGER NOT NULL REFERENCES public.users(user_id),
+    user_id INTEGER NULL REFERENCES public.users(user_id),
+    customer_name VARCHAR(120) NOT NULL DEFAULT '',
+    customer_email VARCHAR(120) NOT NULL DEFAULT '',
     coupon_id INTEGER NULL REFERENCES public.coupons(coupon_id) ON DELETE SET NULL,
     subtotal NUMERIC(12, 2) NOT NULL DEFAULT 0,
     discount_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,

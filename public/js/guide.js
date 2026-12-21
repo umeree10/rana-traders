@@ -1,5 +1,6 @@
 /*
- * Interactive appliance buying guide — recommends matching stock by room size, budget, and brand.
+ * Appliance Buying Guide Script (Pure JavaScript, Zero HTML)
+ * Recommends matching in-stock appliances by room size, budget, and brand.
  */
 
 const guideAnswers = {
@@ -7,28 +8,37 @@ const guideAnswers = {
   room_size: "Medium",
 };
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", async function () {
   await initStoreLayout();
 
-  // Interactive selection buttons for category and room size
-  document.querySelectorAll(".guide-choice").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const group = btn.dataset.group;
-      guideAnswers[group] = btn.dataset.val;
-      document.querySelectorAll(`.guide-choice[data-group="${group}"]`).forEach((b) => b.classList.remove("selected"));
+  const choiceButtons = document.querySelectorAll(".guide-choice");
+  choiceButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const group = btn.getAttribute("data-group");
+      guideAnswers[group] = btn.getAttribute("data-val");
+      document.querySelectorAll('.guide-choice[data-group="' + group + '"]').forEach(function (b) {
+        b.classList.remove("selected");
+      });
       btn.classList.add("selected");
     });
   });
 
-  document.getElementById("buying-guide-form").addEventListener("submit", async (e) => {
+  document.getElementById("buying-guide-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     await fetchRecommendations();
   });
 });
 
+// Sends the user's 4 answers to /api/buying-guide and renders ranked showroom matches
 async function fetchRecommendations() {
-  const wrap = document.getElementById("guide-results-wrap");
-  wrap.innerHTML = `<div style="text-align:center;padding:30px;color:var(--ink-muted)">Matching your preferences with live stock...</div>`;
+  const section = document.getElementById("guide-results-section");
+  const grid = document.getElementById("guide-results-grid");
+  const empty = document.getElementById("guide-empty");
+  const relaxed = document.getElementById("guide-relaxed-note");
+
+  section.classList.remove("hidden");
+  grid.replaceChildren();
+  empty.classList.add("hidden");
 
   try {
     const res = await RES.api("/api/buying-guide", {
@@ -41,54 +51,55 @@ async function fetchRecommendations() {
       },
     });
 
+    if (res.relaxed_note) {
+      relaxed.textContent = res.relaxed_note;
+      relaxed.classList.remove("hidden");
+    } else {
+      relaxed.classList.add("hidden");
+    }
+
     const list = res.recommendations || [];
     if (!list.length) {
-      wrap.innerHTML = `<div class="empty-state"><h3>No matching products available right now</h3><p>Try picking "Show Everything" or increasing your budget.</p></div>`;
+      empty.classList.remove("hidden");
       return;
     }
 
-    wrap.innerHTML = `
-      <div class="section-head" style="margin-bottom:18px">
-        <div>
-          <div class="section-eyebrow">Personalized Matches</div>
-          <h2 class="section-title">Top Recommended Appliances for You</h2>
-          ${res.relaxed_note ? `<p class="section-sub" style="color:var(--amber)">${RES.escapeHtml(res.relaxed_note)}</p>` : ""}
-        </div>
-      </div>
+    list.forEach(function (p) {
+      const card = RES.cloneTemplate("tpl-guide-card");
+      const detailUrl = "/product.html?id=" + p.item_id;
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px">
-        ${list
-          .map(
-            (p) => `
-          <div class="panel-card" style="margin:0;display:flex;flex-direction:column;gap:14px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-              <span class="badge badge-green">${p.match_score}% Match Score</span>
-              <span class="badge badge-gray">${RES.escapeHtml(p.brand_name)}</span>
-            </div>
-            <div style="display:flex;gap:16px;align-items:center">
-              <img src="${RES.escapeHtml(p.image)}" alt="" style="width:96px;height:86px;object-fit:contain;border:1px solid var(--border);border-radius:8px;padding:6px;background:#fff" />
-              <div style="flex:1">
-                <a href="/product.html?id=${p.item_id}" style="font-weight:800;font-size:0.98rem;display:block;margin-bottom:4px">${RES.escapeHtml(p.item_name)}</a>
-                <div style="font-size:1.15rem;font-weight:800;color:var(--brand)">${RES.formatPKR(p.price)}</div>
-              </div>
-            </div>
-            <div style="background:var(--bg-soft);border-radius:8px;padding:12px 14px;flex:1">
-              <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:6px">Why this matches your needs</div>
-              <ul style="margin:0;padding-left:18px;font-size:0.86rem;color:var(--ink-soft);display:flex;flex-direction:column;gap:4px">
-                ${(p.match_reasons || []).map((r) => `<li>${RES.escapeHtml(r)}</li>`).join("")}
-              </ul>
-            </div>
-            <div style="display:flex;gap:8px">
-              <a href="/product.html?id=${p.item_id}" class="btn btn-outline btn-sm" style="flex:1">View &amp; Estimate Bill</a>
-              <button type="button" class="btn btn-primary btn-sm" style="flex:1" onclick="RES.addToCart(${p.item_id})">Add to Cart</button>
-            </div>
-          </div>
-        `
-          )
-          .join("")}
-      </div>
-    `;
-    wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.querySelector(".gd-score").textContent = p.match_score + "% Match Score";
+      card.querySelector(".gd-brand").textContent = p.brand_name;
+      card.querySelector(".gd-img").src = p.image || "/images/prod-ac-white.png";
+
+      const nameLink = card.querySelector(".gd-name");
+      nameLink.href = detailUrl;
+      nameLink.textContent = p.item_name;
+      card.querySelector(".gd-price").textContent = RES.formatPKR(p.price);
+
+      const ul = card.querySelector(".gd-reasons");
+      (p.match_reasons || []).forEach(function (reason) {
+        const li = document.createElement("li");
+        li.textContent = reason;
+        ul.appendChild(li);
+      });
+
+      card.querySelector(".gd-view-btn").href = detailUrl;
+      card.querySelector(".gd-cart-btn").addEventListener("click", function () {
+        RES.addToCart(p.item_id, 1, p.item_name);
+      });
+
+      const wishBtn = card.querySelector(".gd-wish-btn");
+      wishBtn.setAttribute("data-wishlist-id", String(p.item_id));
+      wishBtn.classList.toggle("active", RES.isWishlisted(p.item_id));
+      wishBtn.addEventListener("click", function () {
+        RES.toggleWishlist(p.item_id, p.item_name);
+      });
+
+      grid.appendChild(card);
+    });
+
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
     RES.toast(err.message, "error");
   }

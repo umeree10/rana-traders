@@ -3,641 +3,918 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compare Appliances — Rana Traders</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23B92321'/%3E%3Cpath d='M9.5 31V13H17.2C20.2 13 22.1 14.7 22.1 17.5C22.1 19.8 20.8 21.4 18.7 21.9L22.6 31H18.9L15.4 22.4H13V31H9.5ZM13 19.6H16.8C18.1 19.6 18.8 18.9 18.8 17.7C18.8 16.5 18.1 15.8 16.8 15.8H13V19.6Z' fill='%23FFF'/%3E%3Cpath d='M23.5 13H35.5V16H31.3V31H27.7V16H23.5V13Z' fill='%23FFF'/%3E%3Crect x='24' y='33.5' width='11' height='2.4' rx='1.2' fill='%23FBBF24'/%3E%3C/svg%3E" />
+  <title>Compare Models — Rana Traders</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='5' fill='%23A91D1A'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='800' letter-spacing='-1' fill='%23FFFFFF'%3ERT%3C/text%3E%3C/svg%3E" />
   <script>(function(){if(localStorage.getItem('rt_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');})();</script>
   <style>
-    /* Theme palette: light mode by default, dark mode via data-theme="dark" */
+    /* =====================================================================
+       1. DESIGN TOKENS (Edit colors, fonts, or corner radii in one place)
+       Light mode is the default; [data-theme="dark"] overrides for Dark mode.
+       ===================================================================== */
     :root {
-      --bg: #ffffff;
-      --bg-soft: #f7f7f9;
-      --bg-muted: #eff1f4;
+      /* Warm showroom stone surfaces — calmer and richer than stark #fff */
+      --bg: #f8f7f4;
+      --bg-soft: #f0eee9;
+      --bg-muted: #e6e3dc;
       --surface: #ffffff;
-      --ink: #1a1d21;
-      --ink-soft: #4e5661;
-      --ink-muted: #7a838f;
-      --border: #e6e8ed;
-      --border-strong: #d4d8e0;
 
-      --brand: #b92321;
-      --brand-dark: #941917;
-      --brand-soft: #fdf2f2;
-      --brand-ring: rgba(185, 35, 33, 0.16);
+      /* Carbon ink hierarchy */
+      --ink: #141518;
+      --ink-soft: #4a4e56;
+      --ink-muted: #666b75;
 
-      --gold: #d97706;
-      --gold-bright: #f59e0b;
-      --green: #15803d;
-      --green-soft: #ecfdf5;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --blue: #1d4ed8;
-      --blue-soft: #eff6ff;
+      /* Subtle 1px structural borders */
+      --border: #e5e2db;
+      --border-strong: #cdc8be;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-xl: 20px;
+      /* Showroom Crimson — --brand for filled CTAs, --brand-ink for crimson text (WCAG AA) */
+      --brand: #a91d1a;
+      --brand-dark: #881512;
+      --brand-ink: #a91d1a;
+      --brand-soft: #fbf2f1;
+      --brand-ring: rgba(169, 29, 26, 0.16);
 
-      --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
-      --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.06);
-      --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.09);
-      --shadow-lg: 0 20px 44px rgba(17, 24, 39, 0.14);
+      /* Mature, restrained semantic tones */
+      --gold: #b4690e;
+      --green: #146c43;
+      --green-soft: #edf7f1;
+      --amber: #9a5b13;
+      --amber-soft: #fdf6e9;
+      --blue: #1e4e8c;
+      --blue-soft: #eef4fb;
 
-      --container: 1260px;
-      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      /* Clean, disciplined radii */
+      --radius-xs: 3px;
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+
+      /* Elevation reserved exclusively for floating dropdowns and dialogs */
+      --shadow-float: 0 12px 30px rgba(20, 21, 24, 0.11), 0 2px 6px rgba(20, 21, 24, 0.05);
+      --shadow-modal: 0 24px 56px rgba(20, 21, 24, 0.22);
+
+      --container: 1240px;
+      --ease: 0.16s ease;
+
+      /* Clean typographic pairing:
+         - Primary UI & editorial display share a crisp humanist sans with weight/tracking contrast
+         - Monospace is reserved STRICTLY for real technical codes (SKUs, Order #, promo codes) */
+      --font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
     }
 
+    /* Dark Mode palette — balanced charcoal obsidian with crisp contrast */
     [data-theme="dark"] {
-      --bg: #0f1318;
-      --bg-soft: #161b22;
-      --bg-muted: #1f2630;
-      --surface: #181e26;
-      --ink: #f1f5f9;
-      --ink-soft: #cbd5e1;
-      --ink-muted: #94a3b8;
-      --border: #28313e;
-      --border-strong: #394556;
+      --bg: #0d0e11;
+      --bg-soft: #14161b;
+      --bg-muted: #1c1f26;
+      --surface: #14161b;
 
-      --brand: #dc3533;
-      --brand-dark: #b92321;
-      --brand-soft: rgba(220, 53, 51, 0.16);
-      --brand-ring: rgba(220, 53, 51, 0.28);
+      --ink: #f2f1ed;
+      --ink-soft: #a9afb9;
+      --ink-muted: #888f9c;
 
-      --green: #4ade80;
-      --green-soft: rgba(34, 197, 94, 0.15);
-      --amber: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --blue: #60a5fa;
-      --blue-soft: rgba(59, 130, 246, 0.16);
+      --border: #232731;
+      --border-strong: #353b48;
 
-      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.56);
+      --brand: #c42f2a;
+      --brand-dark: #a62420;
+      --brand-ink: #ef645f;
+      --brand-soft: rgba(239, 100, 95, 0.14);
+      --brand-ring: rgba(239, 100, 95, 0.3);
+
+      --gold: #e09c38;
+      --green: #3fb97a;
+      --green-soft: rgba(63, 185, 122, 0.13);
+      --amber: #e2a74a;
+      --amber-soft: rgba(226, 167, 74, 0.13);
+      --blue: #6aa4e8;
+      --blue-soft: rgba(106, 164, 232, 0.13);
+
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
     }
 
+    /* =====================================================================
+       2. BASE RESET & TYPOGRAPHY HIERARCHY
+       ===================================================================== */
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
       font-family: var(--font);
+      font-size: 15px;
       color: var(--ink);
       background: var(--bg);
-      line-height: 1.55;
+      line-height: 1.58;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      color: var(--ink);
+      font-weight: 600;
     }
     img { max-width: 100%; display: block; }
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; font-size: inherit; }
     button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-size: 0.92em; }
+    .num { font-variant-numeric: tabular-nums; }
 
     .container {
       width: 100%;
       max-width: var(--container);
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
-    /* Buttons & status pills */
+    /* Simplest sleek RT brand emblem — edit size or color right here */
+    .rt-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .rt-logo-sm { width: 28px; height: 28px; font-size: 0.78rem; }
+    .rt-logo-lg { width: 42px; height: 42px; font-size: 1.08rem; border-radius: var(--radius-md); }
+
+    /* =====================================================================
+       3. BUTTONS, STATUS LABELS, FORMS, TABLES & DIALOGS
+       Color discipline:
+         - .btn-primary (crimson) -> single main focal action per screen
+         - .btn-dark (obsidian)   -> confident secondary & catalog card actions
+         - .btn-outline           -> quiet supporting actions
+       ===================================================================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
+      gap: 7px;
+      padding: 9px 16px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      font-size: 0.92rem;
+      font-size: 0.87rem;
       font-weight: 600;
+      letter-spacing: -0.005em;
       line-height: 1.2;
-      transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
       white-space: nowrap;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary { background: var(--brand); color: #ffffff; }
-    .btn-primary:hover { background: var(--brand-dark); box-shadow: 0 6px 16px rgba(185, 35, 33, 0.25); }
-    .btn-dark { background: var(--ink); color: var(--bg); }
-    .btn-dark:hover { opacity: 0.9; }
+    a:focus-visible, button:focus-visible, .input:focus-visible, .select:focus-visible, .textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .btn-primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+
+    .btn-dark { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .btn-dark:hover { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+
     .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
     .btn-outline:hover { border-color: var(--ink); background: var(--bg-soft); }
-    .btn-soft { background: var(--brand-soft); color: var(--brand); border-color: rgba(185, 35, 33, 0.16); }
-    .btn-soft:hover { background: var(--brand); color: #ffffff; }
+
+    .btn-soft { background: var(--brand-soft); color: var(--brand-ink); border-color: rgba(169, 29, 26, 0.22); }
+    .btn-soft:hover { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+
     .btn-ghost { background: transparent; color: var(--ink-soft); }
     .btn-ghost:hover { background: var(--bg-soft); color: var(--ink); }
-    .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
-    .btn-lg { padding: 13px 24px; font-size: 0.98rem; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+    .btn-lg { padding: 11px 22px; font-size: 0.92rem; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+
+    /* Compact square Wishlist heart button seated right beside Add to Cart */
+    .btn-icon-wish {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+    .btn-icon-wish:hover { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
+    .btn-icon-wish.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+    .btn-icon-wish.active svg { fill: var(--brand-ink); }
+
+    /* Clean sentence-case status labels (no uppercase monospace yelling) */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
       font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
+      line-height: 1.25;
+      white-space: nowrap;
     }
     .badge-green { background: var(--green-soft); color: var(--green); }
-    .badge-red { background: var(--brand-soft); color: var(--brand); }
+    .badge-red { background: var(--brand-soft); color: var(--brand-ink); }
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
-    .badge-gray { background: var(--bg-muted); color: var(--ink-soft); }
+    .badge-gray { background: var(--bg-soft); color: var(--ink-soft); border: 1px solid var(--border); }
 
-    .brand-mark-svg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      filter: drop-shadow(0 3px 8px rgba(185, 35, 33, 0.22));
-    }
-
-    /* Forms, modals, toasts & empty states */
+    /* Clean form controls */
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+    .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--ink-soft); }
     .input, .select, .textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      transition: border-color var(--ease), box-shadow var(--ease);
     }
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px var(--brand-ring);
-    }
-    .textarea { resize: vertical; min-height: 90px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+    .textarea { resize: vertical; min-height: 92px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Clean data tables used by invoices, loyalty history, and staff portal */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .data-table th, .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .data-table th {
+      background: var(--bg-soft);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover { background: var(--bg); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .inv-col-right { text-align: right; }
 
     .empty-state {
       text-align: center;
-      padding: 52px 24px;
-      background: var(--bg-soft);
-      border: 1px dashed var(--border-strong);
+      padding: 44px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       color: var(--ink-muted);
     }
-    .empty-state h3 { margin: 0 0 6px; color: var(--ink); }
+    .empty-state h3 { margin: 0 0 6px; font-size: 1.04rem; color: var(--ink); }
+    .empty-state p { margin: 0; font-size: 0.88rem; }
+    .stars { color: var(--gold); letter-spacing: 0.5px; font-size: 0.82rem; }
 
-    .stars { color: var(--gold-bright); letter-spacing: 1px; font-size: 0.86rem; }
-
+    /* Toast notices */
     .toast-stack {
       position: fixed;
-      top: 84px;
+      top: 76px;
       right: 20px;
-      z-index: 150;
+      z-index: 160;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 360px;
+      gap: 8px;
+      max-width: min(350px, calc(100vw - 32px));
     }
     .toast {
-      background: #1a1d21;
-      color: #ffffff;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      font-size: 0.88rem;
+      background: #17191e;
+      color: #f2f1ed;
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #2c313c;
+      border-left: 3px solid var(--brand);
+      box-shadow: var(--shadow-float);
+      font-size: 0.85rem;
       font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-left: 4px solid var(--brand);
-      animation: slideInToast 0.25s ease;
-    }
-    [data-theme="dark"] .toast {
-      background: #1f2630;
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--brand);
     }
     .toast.success { border-left-color: #22c55e; }
     .toast.error { border-left-color: #ef4444; }
     .toast.info { border-left-color: #3b82f6; }
-    @keyframes slideInToast {
-      from { opacity: 0; transform: translateX(24px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
 
+    /* Modals & Cart/Wishlist Popup Alert */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 140;
-      background: rgba(10, 14, 20, 0.62);
-      backdrop-filter: blur(3px);
+      z-index: 150;
+      background: rgba(13, 14, 17, 0.56);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-      animation: modalPop 0.2s ease;
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+      box-shadow: var(--shadow-modal);
     }
     .modal-header {
-      padding: 18px 22px;
+      padding: 15px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
-    .modal-header h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .modal-header h3 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
     .modal-close {
-      border: none;
+      border: 1px solid var(--border);
       background: var(--bg-soft);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
       display: grid;
       place-items: center;
       color: var(--ink-soft);
+      font-size: 1.1rem;
+      line-height: 1;
     }
-    .modal-close:hover { background: var(--brand-soft); color: var(--brand); }
-    .modal-body { padding: 20px 22px; }
-    /* Top showroom bar & sticky main header */
+    .modal-close:hover { border-color: var(--brand); color: var(--brand); }
+    .modal-body { padding: 20px; }
+
+    /* Sleek Popup Alert dialog when adding to Cart or Wishlist */
+    .popup-alert-box { max-width: 380px; padding: 24px 22px 20px; }
+    .popup-alert-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .popup-alert-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .popup-alert-icon.wish { background: var(--brand-soft); color: var(--brand-ink); }
+    .popup-alert-title { margin: 0; font-size: 1rem; font-weight: 600; }
+    .popup-alert-msg { margin: 0 0 18px; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55; }
+    .popup-alert-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    /* =====================================================================
+       4. HEADER, UNIFIED SEARCH BAR, DEPARTMENT RAIL & FOOTER
+       ===================================================================== */
     .utility-bar {
-      background: #14171b;
-      color: #e5e7eb;
-      font-size: 0.8rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    [data-theme="dark"] .utility-bar {
-      background: #090c10;
-      border-bottom-color: var(--border);
+      background: var(--bg-soft);
+      color: var(--ink-soft);
+      font-size: 0.77rem;
+      border-bottom: 1px solid var(--border);
     }
     .utility-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      min-height: 36px;
+      gap: 14px;
+      min-height: 32px;
       flex-wrap: wrap;
     }
-    .utility-left, .utility-right {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .utility-item { display: inline-flex; align-items: center; gap: 6px; color: #d1d5db; }
-    .utility-right a:hover { color: #ffffff; }
+    .utility-left, .utility-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .utility-item { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+    .utility-right a { font-weight: 500; color: var(--ink-soft); transition: color var(--ease); }
+    .utility-right a:hover { color: var(--brand-ink); }
 
     .site-header {
       position: sticky;
       top: 0;
       z-index: 90;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-    }
-    [data-theme="dark"] .site-header {
-      background: rgba(22, 27, 34, 0.95);
     }
     .header-main {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 13px 0;
+      gap: 20px;
+      padding: 10px 0;
     }
-    .brand-logo { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; }
-    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-    .brand-name { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
-    .brand-sub { font-size: 0.7rem; color: var(--ink-muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.12; }
+    .brand-name { font-family: var(--font-display); font-size: 1.06rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+    .brand-sub { font-size: 0.71rem; color: var(--ink-muted); margin-top: 1px; }
 
-    /* Search bar & instant suggestions */
-    .header-search { position: relative; flex: 1; max-width: 510px; }
+    /* Quiet integrated search field — no harsh solid black rectangle */
+    .header-search { position: relative; flex: 1; max-width: 460px; }
     .search-form {
       display: flex;
       align-items: center;
-      background: var(--bg-soft);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      padding: 3px 4px 3px 16px;
-      transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 3px 4px 3px 11px;
+      transition: border-color var(--ease), box-shadow var(--ease), background-color var(--ease);
     }
-    .search-form:focus-within {
-      background: var(--surface);
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px var(--brand-ring);
-    }
-    .search-form input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 0.92rem;
-      color: var(--ink);
-      min-width: 0;
-    }
+    .search-form:focus-within { background: var(--surface); border-color: var(--ink); box-shadow: 0 0 0 3px var(--brand-ring); }
+    .search-lead-icon { color: var(--ink-muted); flex-shrink: 0; display: inline-flex; }
+    .search-form input { flex: 1; border: none; background: transparent; outline: none; font-size: 0.87rem; color: var(--ink); min-width: 0; padding: 5px 0; }
     .search-form input::placeholder { color: var(--ink-muted); }
     .search-btn {
-      border: none;
-      background: var(--brand);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 8px 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-xs);
+      padding: 5px 11px;
+      font-size: 0.79rem;
       font-weight: 600;
-      transition: background var(--transition);
+      transition: background-color var(--ease), color var(--ease), border-color var(--ease);
     }
-    .search-btn:hover { background: var(--brand-dark); }
+    .search-btn:hover { background: var(--ink); color: var(--surface); border-color: var(--ink); }
     .search-dropdown {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 6px);
       left: 0;
       right: 0;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-float);
       z-index: 120;
       overflow: hidden;
       display: none;
     }
     .search-dropdown.open { display: block; }
-    .suggest-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      transition: background var(--transition);
-    }
+    .suggest-item { display: flex; align-items: center; gap: 12px; padding: 10px 13px; border-bottom: 1px solid var(--border); transition: background-color var(--ease); }
     .suggest-item:last-child { border-bottom: none; }
     .suggest-item:hover { background: var(--bg-soft); }
-    .suggest-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
-      object-fit: contain;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 3px;
-      flex-shrink: 0;
-    }
+    .suggest-thumb { width: 40px; height: 40px; border-radius: var(--radius-xs); object-fit: contain; background: #ffffff; border: 1px solid var(--border); padding: 3px; flex-shrink: 0; }
     .suggest-meta { flex: 1; min-width: 0; }
-    .suggest-title { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .suggest-sub { font-size: 0.78rem; color: var(--ink-muted); }
-    .suggest-price { font-size: 0.88rem; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .suggest-title { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suggest-sub { font-size: 0.75rem; color: var(--ink-muted); }
+    .suggest-price { font-size: 0.84rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .suggest-empty { padding: 14px; font-size: 0.84rem; color: var(--ink-muted); }
 
-    /* Header action controls & Light/Dark switcher */
-    .header-actions { display: flex; align-items: center; gap: 6px; }
+    /* Header action controls (Theme, Wishlist + count, Cart + count, Account) */
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .icon-action {
       position: relative;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: var(--radius-sm);
-      color: var(--ink);
-      font-size: 0.85rem;
-      font-weight: 600;
+      color: var(--ink-soft);
+      font-size: 0.83rem;
+      font-weight: 500;
       border: 1px solid transparent;
       background: transparent;
-      transition: background var(--transition), color var(--transition), border-color var(--transition);
+      transition: background-color var(--ease), color var(--ease), border-color var(--ease);
     }
-    .icon-action:hover { background: var(--bg-soft); color: var(--brand); }
-    .theme-toggle-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      border-radius: 999px;
-      padding: 7px 12px;
-    }
-    .theme-toggle-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .icon-action:hover { background: var(--bg-soft); color: var(--ink); }
+    .theme-toggle-btn { border: 1px solid var(--border); background: var(--bg); }
+    .theme-toggle-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .theme-toggle-btn .theme-sun { display: none; }
+    [data-theme="dark"] .theme-toggle-btn .theme-moon { display: none; }
+    [data-theme="dark"] .theme-toggle-btn .theme-sun { display: inline-flex; align-items: center; gap: 5px; }
+    .theme-toggle-btn .theme-moon { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Inline live counter on desktop so it NEVER overlaps Wishlist / Cart labels */
     .count-pill {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      min-width: 18px;
-      height: 18px;
+      min-width: 19px;
+      height: 19px;
       padding: 0 5px;
-      border-radius: 999px;
+      border-radius: var(--radius-xs);
       background: var(--brand);
       color: #ffffff;
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      display: grid;
+      font-variant-numeric: tabular-nums;
+      display: inline-grid;
       place-items: center;
+      line-height: 1;
     }
-    .count-pill.hidden { display: none; }
+    /* Icon-only notification bell anchors its counter cleanly to the top-right corner */
+    .count-pill-corner {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 0.65rem;
+    }
 
-    /* Category navigation bar */
+    /* Department horizontal rail */
     .category-nav { background: var(--surface); border-top: 1px solid var(--border); }
-    .category-nav-inner {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .category-nav-inner { display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
     .category-nav-inner::-webkit-scrollbar { display: none; }
     .nav-link {
-      padding: 11px 13px;
-      font-size: 0.87rem;
-      font-weight: 600;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
       color: var(--ink-soft);
       white-space: nowrap;
       border-bottom: 2px solid transparent;
-      transition: color var(--transition), border-color var(--transition);
+      transition: color var(--ease), border-color var(--ease);
     }
-    .nav-link:hover, .nav-link.active { color: var(--brand); border-bottom-color: var(--brand); }
-    .nav-link-accent { margin-left: auto; color: var(--brand); display: inline-flex; align-items: center; gap: 6px; }
+    .nav-link:hover, .nav-link.active { color: var(--ink); border-bottom-color: var(--brand); }
+    .nav-link-accent { margin-left: auto; color: var(--brand-ink); font-weight: 600; }
 
-    /* Page headers & breadcrumbs */
-    .page-header { background: var(--bg-soft); border-bottom: 1px solid var(--border); padding: 26px 0; }
-    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px; flex-wrap: wrap; }
-    .breadcrumb a:hover { color: var(--brand); }
-    .page-title { margin: 0; font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 800; letter-spacing: -0.025em; }
+    /* Interior page header band */
+    .page-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 24px 0 20px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 0.79rem; color: var(--ink-muted); margin-bottom: 6px; flex-wrap: wrap; }
+    .breadcrumb a:hover { color: var(--brand-ink); }
+    .page-title { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.88rem); font-weight: 600; letter-spacing: -0.028em; line-height: 1.18; }
 
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 26px;
-      flex-wrap: wrap;
-    }
-    .section-eyebrow { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--brand); margin-bottom: 4px; }
-    .section-title { margin: 0; font-size: clamp(1.4rem, 2.2vw, 1.85rem); font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
-    .section-sub { margin: 5px 0 0; font-size: 0.92rem; color: var(--ink-muted); }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+    .section-eyebrow { font-size: 0.77rem; font-weight: 600; color: var(--brand-ink); margin-bottom: 4px; }
+    .section-title { margin: 0; font-size: clamp(1.25rem, 2vw, 1.58rem); font-weight: 600; letter-spacing: -0.024em; line-height: 1.22; color: var(--ink); }
+    .section-sub { margin: 5px 0 0; font-size: 0.9rem; color: var(--ink-soft); }
 
-    .panel-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      margin-bottom: 18px;
-    }
+    .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px; margin-bottom: 18px; }
 
-    /* Footer, compare tray & WhatsApp shortcut */
-    .site-footer {
-      background: #14171a;
-      color: #d1d5db;
-      padding: 54px 0 24px;
-      margin-top: 40px;
-    }
-    [data-theme="dark"] .site-footer {
-      background: #0a0d12;
-      border-top: 1px solid var(--border);
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-      gap: 36px;
-      padding-bottom: 36px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .footer-heading {
-      margin: 0 0 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: #ffffff;
-    }
-    .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 0.88rem; }
-    .footer-links a { color: #9ca3af; transition: color var(--transition); }
+    /* Showroom footer */
+    .site-footer { background: #121418; color: #a7adb7; padding: 50px 0 26px; margin-top: 56px; border-top: 1px solid #232730; }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.1fr; gap: 36px; padding-bottom: 34px; border-bottom: 1px solid #232730; }
+    .footer-heading { margin: 0 0 13px; font-size: 0.82rem; font-weight: 600; color: #f2f1ed; }
+    .footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; }
+    .footer-links a { color: #8d94a0; transition: color var(--ease); }
     .footer-links a:hover { color: #ffffff; }
-    .footer-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-top: 22px;
-      font-size: 0.82rem;
-      color: #9ca3af;
-      flex-wrap: wrap;
-    }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 22px; font-size: 0.8rem; color: #7a818d; flex-wrap: wrap; }
     .pay-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pay-chip {
-      padding: 4px 10px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #e5e7eb;
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
+    .pay-chip { padding: 3px 9px; border-radius: var(--radius-xs); background: #1a1d23; border: 1px solid #2a2f3a; color: #cbd1db; font-size: 0.74rem; font-weight: 500; }
 
+    /* Floating compare bar & WhatsApp button */
     .compare-tray {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(130%);
+      transform: translateX(-50%) translateY(150%);
       z-index: 95;
-      background: #1a1d21;
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 10px 18px;
+      background: #17191e;
+      color: #f2f1ed;
+      border: 1px solid #2c313c;
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      box-shadow: var(--shadow-lg);
-      transition: transform 0.28s ease;
-      max-width: calc(100% - 32px);
+      gap: 12px;
+      box-shadow: var(--shadow-float);
+      transition: transform 0.22s ease;
+      max-width: calc(100vw - 24px);
     }
-    [data-theme="dark"] .compare-tray { background: #1f2630; border: 1px solid var(--border-strong); }
     .compare-tray.visible { transform: translateX(-50%) translateY(0); }
 
     .whatsapp-fab {
       position: fixed;
-      right: 22px;
-      bottom: 22px;
+      right: 20px;
+      bottom: 20px;
       z-index: 94;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: #16a34a;
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: #146c43;
       color: #ffffff;
       display: grid;
       place-items: center;
-      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.35);
-      transition: transform var(--transition), background var(--transition);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-float);
+      transition: background-color var(--ease);
     }
-    .whatsapp-fab:hover { transform: scale(1.07); background: #15803d; }
+    .whatsapp-fab:hover { background: #105635; }
 
-    @media (max-width: 1080px) {
+    /* Responsive breakpoints for laptop, tablet & phone */
+    @media (max-width: 1024px) {
       .footer-grid { grid-template-columns: repeat(2, 1fr); }
     }
-    @media (max-width: 780px) {
-      .header-main { flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 820px) {
+      .header-main { flex-wrap: wrap; gap: 8px; padding: 8px 0; }
       .header-search { order: 3; max-width: 100%; flex-basis: 100%; }
+      .icon-action { padding: 7px 8px; }
       .icon-action span.action-label { display: none; }
+      /* Switch counters to corner anchor once text labels collapse on tablet/phone */
+      .count-pill {
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        font-size: 0.64rem;
+      }
     }
-    @media (max-width: 520px) {
-      .footer-grid { grid-template-columns: 1fr; }
+    @media (max-width: 540px) {
+      .container { padding: 0 16px; }
       .utility-bar { display: none; }
+      .brand-sub { display: none; }
+      .page-header { padding: 18px 0 16px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 24px; }
       .form-grid-2 { grid-template-columns: 1fr; }
+      .inv-col-right { text-align: left; }
+      .panel-card { padding: 16px; }
+      /* Keep compare tray clear of WhatsApp button on narrow mobile screens */
+      .compare-tray { left: 12px; right: 74px; bottom: 16px; transform: translateY(160%); justify-content: space-between; }
+      .compare-tray.visible { transform: translateY(0); }
     }
-    /* Side-by-side comparison table */
-    .compare-wrap {
-      overflow-x: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      margin: 24px 0 56px;
-    }
-    .compare-table { width: 100%; border-collapse: collapse; min-width: 680px; }
-    .compare-table th, .compare-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      vertical-align: top;
-      font-size: 0.9rem;
-    }
-    .compare-table th { width: 210px; background: var(--bg-soft); text-align: left; font-weight: 700; color: var(--ink-soft); }
-    .compare-table tr.diff-row td { background: #fffbeb; }
-    .compare-table tr.diff-row th { background: #fef3c7; color: #92400e; }
-    [data-theme="dark"] .compare-table tr.diff-row td { background: rgba(245, 158, 11, 0.11); }
-    [data-theme="dark"] .compare-table tr.diff-row th { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    /* =====================================================================
+       6. COMPARISON MATRIX
+       ===================================================================== */
+    .compare-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); margin: 12px 0 54px; }
+    .compare-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .compare-table th, .compare-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; font-size: 0.88rem; }
+    .compare-table th { width: 196px; background: var(--bg-soft); text-align: left; font-size: 0.81rem; font-weight: 600; color: var(--ink-soft); }
+    .compare-table tr.diff-row td { background: var(--amber-soft); }
+    .compare-table tr.diff-row th { background: var(--amber-soft); color: var(--amber); }
+    .cmp-photo-box { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; width: 130px; height: 108px; margin: 0 auto 10px; display: grid; place-items: center; }
+    .cmp-photo-box img { max-height: 88px; object-fit: contain; }
   </style>
 </head>
 <body>
-  <div id="site-header-mount"></div>
+  <!-- Top Showroom Info Strip (Edit showroom phone, location, or timings here) -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="utility-item">Main Bazaar, KallurKot &middot; 0300-7780200 &middot; Open Daily 9 AM – 9 PM</span>
+      </div>
+      <div class="utility-right">
+        <a href="/compare.html">Compare</a>
+        <a href="/account.html#orders">Track Order</a>
+        <a href="/support.html">Help &amp; FAQs</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation Header -->
+  <header class="site-header">
+    <div class="container header-main">
+      <!-- Brand Identity: Simplest RT Emblem + Store Name -->
+      <a href="/index.html" class="brand-logo">
+        <span class="rt-logo">RT</span>
+        <span class="brand-text">
+          <span class="brand-name">Rana Traders</span>
+          <span class="brand-sub">Home Appliances Showroom</span>
+        </span>
+      </a>
+
+      <!-- Global Search Bar with Live Suggestions -->
+      <div class="header-search">
+        <form class="search-form" id="global-search-form" autocomplete="off">
+          <span class="search-lead-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input type="text" id="global-search-input" placeholder="Search inverter ACs, Dawlance fridges, QLED TVs..." />
+          <button type="submit" class="search-btn">Search</button>
+        </form>
+        <div class="search-dropdown" id="search-suggestions"></div>
+      </div>
+
+      <!-- Right Action Controls: Light/Dark Switch, Wishlist (+count), Cart (+count), Account -->
+      <div class="header-actions" id="header-actions-area">
+        <button type="button" class="icon-action theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch Light and Dark Mode" title="Switch Light / Dark Mode">
+          <span class="theme-moon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span class="action-label">Dark</span>
+          </span>
+          <span class="theme-sun">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span class="action-label">Light</span>
+          </span>
+        </button>
+
+        <a href="/account.html#wishlist" class="icon-action" title="My Wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="action-label">Wishlist</span>
+          <span class="count-pill hidden" id="header-wishlist-badge">0</span>
+        </a>
+
+        <a href="/cart.html" class="icon-action" title="Shopping Cart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="action-label">Cart</span>
+          <span class="count-pill hidden" id="header-cart-badge">0</span>
+        </a>
+
+        <a href="/account.html#notifications" class="icon-action hidden" id="header-notif-link" title="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="count-pill count-pill-corner hidden" id="header-notif-badge">0</span>
+        </a>
+
+        <a href="/auth.html" class="icon-action" id="header-user-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="action-label" id="header-user-label">Sign In</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Horizontal Department Navigation Rail -->
+    <nav class="category-nav" aria-label="Store Departments">
+      <div class="container category-nav-inner">
+        <a href="/catalog.html" class="nav-link">All Appliances</a>
+        <a href="/catalog.html?category=air-conditioners" class="nav-link">Air Conditioners</a>
+        <a href="/catalog.html?category=refrigerators" class="nav-link">Refrigerators</a>
+        <a href="/catalog.html?category=led-tvs" class="nav-link">LED TVs</a>
+        <a href="/catalog.html?category=washing-machines" class="nav-link">Washing Machines</a>
+        <a href="/catalog.html?category=kitchen-appliances" class="nav-link">Kitchen</a>
+        <a href="/catalog.html?category=geysers-heaters" class="nav-link">Geysers</a>
+        <a href="/catalog.html?category=small-appliances" class="nav-link">Small Appliances</a>
+        <a href="/guide.html" class="nav-link nav-link-accent">Buying Guide &rarr;</a>
+      </div>
+    </nav>
+  </header>
 
   <div class="page-header">
-    <div class="container" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div class="container" style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap">
       <div>
-        <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Compare Appliances</span></div>
-        <h1 class="page-title">Side-by-Side Appliance Comparison</h1>
+        <div class="breadcrumb"><a href="/index.html">Home</a> <span>/</span> <span>Compare</span></div>
+        <h1 class="page-title">Compare Models Side-by-Side</h1>
       </div>
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer">
-          <input type="checkbox" id="diff-only-toggle" /> Show Differences Only
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:7px;font-size:0.86rem;font-weight:500;cursor:pointer">
+          <input type="checkbox" id="diff-only-toggle" /> Differences Only
         </label>
-        <select class="select" id="quick-add-compare" style="width:auto;min-width:240px">
+        <select class="select" id="quick-add-compare" style="width:auto;min-width:230px">
           <option value="">+ Add an appliance to compare...</option>
         </select>
       </div>
     </div>
   </div>
 
-  <main class="container">
-    <div id="compare-root" style="margin:24px 0 60px"></div>
+  <main class="container" style="padding-top:26px;padding-bottom:54px">
+    <div class="empty-state hidden" id="compare-empty">
+      <h3>No Appliances Selected Yet</h3>
+      <p>Pick models from the dropdown above, or click the Compare icon on any product card (up to 3 items).</p>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary btn-sm" id="load-popular-compare-btn">Compare Popular Inverter ACs</button>
+        <a href="/catalog.html" class="btn btn-outline btn-sm">Browse Catalog</a>
+      </div>
+    </div>
+
+    <div id="compare-table-section" class="hidden">
+      <div style="font-size:0.82rem;color:var(--ink-muted);margin-bottom:8px">
+        Highlighted rows indicate specifications that differ between the selected models.
+      </div>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr id="compare-head-row"><th>Model</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </div>
   </main>
 
-  <div id="site-footer-mount"></div>
+  <!-- Store Footer (Edit showroom address, links, or phone number here) -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom:14px">
+            <span class="rt-logo">RT</span>
+            <span class="brand-text">
+              <span class="brand-name" style="color:#f2f1ed">Rana Traders</span>
+              <span class="brand-sub" style="color:#7e8592">Rana Traders (Private) Ltd</span>
+            </span>
+          </div>
+          <p style="font-size:0.86rem;color:#8f96a3;margin:0 0 16px;max-width:320px;line-height:1.6">
+            Authorized home-appliance showroom serving KallurKot, Punjab, and nationwide buyers with factory-sealed stock and transparent running-cost estimates.
+          </p>
+          <div style="font-size:0.82rem;color:#a7adb7;display:flex;flex-direction:column;gap:4px">
+            <span>574C+W49, Main Bazaar, KallurKot, Punjab</span>
+            <span>WhatsApp &amp; Helpline: 0300-7780200</span>
+            <span>Monday – Sunday, 9:00 AM – 9:00 PM</span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Departments</h4>
+          <ul class="footer-links">
+            <li><a href="/catalog.html?category=air-conditioners">Inverter Air Conditioners</a></li>
+            <li><a href="/catalog.html?category=refrigerators">Refrigerators</a></li>
+            <li><a href="/catalog.html?category=led-tvs">4K QLED &amp; Smart TVs</a></li>
+            <li><a href="/catalog.html?category=washing-machines">Washing Machines</a></li>
+            <li><a href="/catalog.html?category=kitchen-appliances">Kitchen &amp; Microwaves</a></li>
+            <li><a href="/catalog.html?category=geysers-heaters">Water Geysers</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Shopping Tools</h4>
+          <ul class="footer-links">
+            <li><a href="/guide.html">Appliance Buying Guide</a></li>
+            <li><a href="/compare.html">Compare Models</a></li>
+            <li><a href="/account.html#wishlist">Saved Wishlist</a></li>
+            <li><a href="/account.html#orders">Track Your Order</a></li>
+            <li><a href="/cart.html">Shopping Cart</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Showroom Care</h4>
+          <ul class="footer-links">
+            <li><a href="/support.html">FAQs &amp; Policies</a></li>
+            <li><a href="/support.html#contact">Contact Showroom</a></li>
+            <li><a href="/auth.html">Sign In / Account</a></li>
+            <li><a href="/admin.html">Staff Portal</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Rana Traders (Private) Ltd. All rights reserved.</span>
+        <div class="pay-chips">
+          <span class="pay-chip">Cash on Delivery</span>
+          <span class="pay-chip">JazzCash</span>
+          <span class="pay-chip">EasyPaisa</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Compare Tray (Appears when 1–3 appliances are selected to compare) -->
+  <div class="compare-tray" id="compare-tray">
+    <span id="compare-tray-text" style="font-size:0.82rem;font-weight:500">0/3 selected</span>
+    <div style="display:flex;align-items:center;gap:6px">
+      <a href="/compare.html" class="btn btn-primary btn-sm">Compare</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="compare-clear-btn" style="color:#a7adb7">Clear</button>
+    </div>
+  </div>
+
+  <!-- Direct WhatsApp Showroom Shortcut -->
+  <a class="whatsapp-fab" href="https://wa.me/923007780200?text=Assalam-o-Alaikum%20Rana%20Traders!%20I%20need%20help%20choosing%20an%20appliance."
+     target="_blank" rel="noopener" title="Message Rana Traders on WhatsApp" aria-label="Chat on WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.73.98.99-3.64-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.9 9.88Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.07 4.48.71.3 1.26.49 1.69.62.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"/></svg>
+  </a>
+
+  <!-- Toast Notification Stack -->
+  <div id="rt-toast-stack" class="toast-stack"></div>
+
+  <!-- Popup Alert Modal (Opens automatically whenever an item is added to Cart or Wishlist) -->
+  <div class="modal-backdrop" id="rt-popup-alert">
+    <div class="modal-box popup-alert-box">
+      <div class="popup-alert-head">
+        <div class="popup-alert-icon" id="rt-popup-icon">&#10003;</div>
+        <h3 class="popup-alert-title" id="rt-popup-title">Added Successfully</h3>
+      </div>
+      <p class="popup-alert-msg" id="rt-popup-msg"></p>
+      <div class="popup-alert-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="rt-popup-ok">Continue</button>
+        <a href="/cart.html" class="btn btn-primary btn-sm" id="rt-popup-link">View Cart</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Confirmation Modal -->
+  <div class="modal-backdrop" id="rt-confirm-modal">
+    <div class="modal-box" style="max-width:410px">
+      <div class="modal-header">
+        <h3 id="rt-confirm-title">Please Confirm</h3>
+        <button type="button" class="modal-close" id="rt-confirm-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="rt-confirm-msg" style="margin:0 0 20px;font-size:0.9rem;color:var(--ink-soft)"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn btn-outline btn-sm" id="rt-confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rt-confirm-ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template: Live Search Suggestion Row (Cloned by layout.js) -->
+  <template id="tpl-suggest-item">
+    <a class="suggest-item" href="#">
+      <img class="suggest-thumb" src="" alt="" />
+      <div class="suggest-meta">
+        <div class="suggest-title"></div>
+        <div class="suggest-sub"></div>
+      </div>
+      <span class="suggest-price"></span>
+    </a>
+  </template>
+
+  <template id="tpl-compare-head-cell">
+    <td style="text-align:center;background:var(--surface)">
+      <div class="cmp-photo-box"><img class="cmp-img" src="" alt="" /></div>
+      <a class="cmp-name" href="#" style="font-weight:600;display:block;margin-bottom:6px"></a>
+      <div class="cmp-price num" style="font-size:1.02rem;font-weight:700;color:var(--ink);margin-bottom:10px"></div>
+      <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-dark btn-sm cmp-cart-btn">Add to Cart</button>
+        <button type="button" class="btn btn-outline btn-sm cmp-remove-btn">Remove</button>
+      </div>
+    </td>
+  </template>
+
+  <template id="tpl-compare-row">
+    <tr>
+      <th><span class="cmp-row-label"></span> <span class="badge badge-amber cmp-diff-badge hidden" style="margin-left:5px">Diff</span></th>
+    </tr>
+  </template>
 
   <script src="/js/api.js"></script>
   <script src="/js/layout.js"></script>

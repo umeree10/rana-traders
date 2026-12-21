@@ -1,6 +1,7 @@
 /*
- * Product detail page: photo gallery, WAPDA electricity bill estimator,
- * cart/wishlist/compare/price-alert controls, verified buyer reviews, and related items.
+ * Product Detail Page Script (Pure JavaScript, Zero HTML)
+ * Handles multi-image gallery, WAPDA bill calculator, cart/wishlist/compare,
+ * price drop alerts, verified buyer reviews, and related appliances.
  */
 
 let currentProduct = null;
@@ -8,20 +9,78 @@ let currentTariff = 48.5;
 let selectedQty = 1;
 let selectedRating = 5;
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", async function () {
   await initStoreLayout();
+
   const id = new URLSearchParams(window.location.search).get("id");
   if (!id) {
     window.location.href = "/catalog.html";
     return;
   }
-  await loadProductPage(id);
 
-  document.getElementById("price-alert-form").addEventListener("submit", async (e) => {
+  bindStaticEvents();
+  await loadProductPage(id);
+});
+
+// Wires up quantity +/- buttons, Add to Cart, Wishlist, Compare, Review form & Price Alert modal
+function bindStaticEvents() {
+  document.getElementById("qty-minus-btn").addEventListener("click", function () { adjustQty(-1); });
+  document.getElementById("qty-plus-btn").addEventListener("click", function () { adjustQty(1); });
+
+  document.getElementById("detail-add-cart-btn").addEventListener("click", function () {
+    if (currentProduct) RES.addToCart(currentProduct.item_id, selectedQty, currentProduct.item_name);
+  });
+
+  document.getElementById("detail-wishlist-btn").addEventListener("click", function () {
+    if (currentProduct) RES.toggleWishlist(currentProduct.item_id, currentProduct.item_name);
+  });
+
+  document.getElementById("detail-compare-btn").addEventListener("click", function () {
+    if (!currentProduct) return;
+    RES.toggleCompare(currentProduct.item_id, currentProduct.item_name);
+    const active = RES.getCompareIds().includes(Number(currentProduct.item_id));
+    this.textContent = active ? "In Compare List" : "Compare (Max 3)";
+  });
+
+  document.getElementById("detail-alert-btn").addEventListener("click", openAlertModal);
+  document.getElementById("close-alert-modal-btn").addEventListener("click", closeAlertModal);
+  document.getElementById("cancel-alert-modal-btn").addEventListener("click", closeAlertModal);
+
+  // Star rating selector for verified reviews
+  const stars = document.querySelectorAll("#star-picker .star-pick");
+  stars.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      selectedRating = Number(btn.getAttribute("data-val"));
+      stars.forEach(function (b) {
+        b.classList.toggle("filled", Number(b.getAttribute("data-val")) <= selectedRating);
+      });
+    });
+  });
+
+  document.getElementById("submit-review-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!currentProduct) return;
+    try {
+      const res = await RES.api("/api/products/" + currentProduct.item_id + "/reviews", {
+        method: "POST",
+        body: {
+          rating: selectedRating,
+          comment: document.getElementById("rev-comment").value.trim(),
+        },
+      });
+      RES.toast(res.message, "success");
+      document.getElementById("rev-comment").value = "";
+      await loadProductPage(currentProduct.item_id);
+    } catch (err) {
+      RES.toast(err.message, "error");
+    }
+  });
+
+  document.getElementById("price-alert-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     if (!RES.user) {
-      RES.toast("Please sign in first to set a price drop alert.", "info");
-      window.location.href = `/auth.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+      RES.toast("Please sign in so we can send your price drop alert.", "info");
+      window.location.href = "/auth.html?next=" + encodeURIComponent(window.location.pathname + window.location.search);
       return;
     }
     const target = Number(document.getElementById("alert-target-input").value);
@@ -36,209 +95,193 @@ document.addEventListener("DOMContentLoaded", async () => {
       RES.toast(err.message, "error");
     }
   });
-});
+}
 
+// Fetches one appliance by ID and fills the gallery, specs, estimator, reviews & related items
 async function loadProductPage(id) {
-  const root = document.getElementById("product-page-root");
+  const loading = document.getElementById("product-loading");
+  const notFound = document.getElementById("product-not-found");
+  const content = document.getElementById("product-content");
+
   try {
-    const data = await RES.api(`/api/products/${id}`);
+    const data = await RES.api("/api/products/" + id);
     currentProduct = data.product;
     currentTariff = Number(data.tariff_rate || 48.5);
+    selectedQty = 1;
+    document.getElementById("detail-qty").textContent = "1";
+
     const p = currentProduct;
-    document.title = `${p.item_name} — Rana Traders`;
+    document.title = p.item_name + " — Rana Traders";
 
-    document.getElementById("prod-breadcrumb").innerHTML = `
-      <a href="/index.html">Home</a> <span>/</span>
-      <a href="/catalog.html?category=${encodeURIComponent(p.category_slug)}">${RES.escapeHtml(p.category_name)}</a>
-      <span>/</span> <span>${RES.escapeHtml(p.item_name)}</span>
-    `;
+    // Breadcrumb
+    const catLink = document.getElementById("prod-crumb-cat");
+    catLink.href = "/catalog.html?category=" + encodeURIComponent(p.category_slug);
+    catLink.textContent = p.category_name;
+    document.getElementById("prod-crumb-name").textContent = p.item_name;
 
-    const orig = Number(p.original_price || 0);
+    // Multi-picture gallery
+    const gallery = p.images && p.images.length ? p.images : [p.image || "/images/prod-ac-white.png"];
+    const mainImg = document.getElementById("main-product-img");
+    mainImg.src = gallery[0];
+    mainImg.alt = p.item_name;
+
+    const thumbsWrap = document.getElementById("gallery-thumbs");
+    thumbsWrap.replaceChildren();
+    if (gallery.length > 1) {
+      gallery.forEach(function (src, idx) {
+        const frag = RES.cloneTemplate("tpl-thumb-btn");
+        const btn = frag.querySelector(".thumb-btn");
+        if (idx === 0) btn.classList.add("active");
+        frag.querySelector("img").src = src;
+        btn.addEventListener("click", function () {
+          mainImg.src = src;
+          thumbsWrap.querySelectorAll(".thumb-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        });
+        thumbsWrap.appendChild(frag);
+      });
+    }
+
+    // Core details
+    document.getElementById("prod-brand-badge").textContent = p.brand_name;
+    document.getElementById("prod-code-badge").textContent = p.item_code;
+
+    const stockBadge = document.getElementById("prod-stock-badge");
+    stockBadge.className = "badge " + (p.in_stock ? "badge-green" : "badge-red");
+    stockBadge.textContent = p.in_stock ? "In Stock (" + p.stock_quantity + " available)" : "Out of Stock";
+
+    document.getElementById("prod-title").textContent = p.item_name;
+    document.getElementById("prod-stars").textContent = RES.renderStars(p.avg_rating);
+    document.getElementById("prod-avg-rating").textContent = String(p.avg_rating);
+    document.getElementById("prod-review-count").textContent = "(" + p.review_count + " verified buyer " + (p.review_count === 1 ? "review" : "reviews") + ")";
+    document.getElementById("prod-desc").textContent = p.description || "";
+
     const price = Number(p.price);
-    const saved = orig > price ? orig - price : 0;
-    const isCompared = RES.getCompareIds().includes(Number(p.item_id));
-    const gallery = p.images && p.images.length ? p.images : [p.image];
+    const orig = Number(p.original_price || 0);
+    document.getElementById("prod-price").textContent = RES.formatPKR(price);
 
-    const specsRows = Object.entries(p.specs || {})
-      .map(([k, v]) => `<tr><th>${RES.escapeHtml(k)}</th><td>${RES.escapeHtml(v)}</td></tr>`)
-      .join("");
+    const origEl = document.getElementById("prod-orig-price");
+    const saveEl = document.getElementById("prod-save-badge");
+    if (orig > price) {
+      origEl.textContent = RES.formatPKR(orig);
+      origEl.classList.remove("hidden");
+      saveEl.textContent = "Save " + RES.formatPKR(orig - price);
+      saveEl.classList.remove("hidden");
+    } else {
+      origEl.classList.add("hidden");
+      saveEl.classList.add("hidden");
+    }
 
-    // Show Electricity Bill Estimator on power-rated appliances (ACs, fridges, washers, geysers, etc.)
-    const estimatorHtml = p.wattage
-      ? `
-      <div class="estimator-card">
-        <div class="estimator-head">
-          <h3>${RES.icons.bolt} Monthly WAPDA Electricity Bill Estimator</h3>
-          <span class="badge badge-red">Tariff: Rs. ${currentTariff.toFixed(2)}/kWh</span>
-        </div>
-        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--ink-soft)">
-          Rated Power: <strong>${p.wattage} Watts</strong>. Adjust your expected daily usage hours to estimate your monthly electricity cost:
-        </p>
-        <div style="display:flex;align-items:center;gap:14px">
-          <input type="range" id="est-hours-range" min="1" max="24" value="8" style="flex:1;accent-color:var(--brand)" />
-          <input type="number" id="est-hours-num" class="input" min="1" max="24" value="8" style="width:76px;text-align:center;font-weight:700" />
-          <span style="font-size:0.84rem;font-weight:600;color:var(--ink-soft)">hrs / day</span>
-        </div>
-        <div class="estimator-result">
-          <div class="est-stat">
-            <div class="est-stat-label">Monthly Units</div>
-            <div class="est-stat-val" id="est-units">0 kWh</div>
-          </div>
-          <div class="est-stat">
-            <div class="est-stat-label">Daily Cost</div>
-            <div class="est-stat-val" id="est-daily">Rs. 0</div>
-          </div>
-          <div class="est-stat">
-            <div class="est-stat-label">Est. Monthly Bill</div>
-            <div class="est-stat-val accent" id="est-monthly">Rs. 0</div>
-          </div>
-        </div>
-        <div style="font-size:0.75rem;color:var(--ink-muted);margin-top:10px">
-          Estimated using (Wattage × Daily Hours × 30) / 1000 × current WAPDA per-unit tariff rate.
-        </div>
-      </div>
-    `
-      : "";
+    document.getElementById("prod-loyalty-note").textContent =
+      "Official Brand Warranty Included \u2022 Earn +" + Math.floor(price / 100) + " Loyalty Points with an account";
 
-    root.innerHTML = `
-      <section class="product-detail-grid">
-        <div>
-          <div class="gallery-main">
-            <img id="main-product-img" src="${RES.escapeHtml(gallery[0])}" alt="${RES.escapeHtml(p.item_name)}" />
-          </div>
-          ${
-            gallery.length > 1
-              ? `<div class="gallery-thumbs">
-                  ${gallery
-                    .map(
-                      (img, i) => `
-                    <button type="button" class="thumb-btn ${i === 0 ? "active" : ""}" onclick="switchGalleryImg('${RES.escapeHtml(img)}', this)">
-                      <img src="${RES.escapeHtml(img)}" alt="" />
-                    </button>`
-                    )
-                    .join("")}
-                </div>`
-              : ""
-          }
-        </div>
+    const cartBtn = document.getElementById("detail-add-cart-btn");
+    cartBtn.disabled = !p.in_stock;
+    cartBtn.textContent = p.in_stock ? "Add to Shopping Cart" : "Currently Out of Stock";
 
-        <div>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
-            <span class="badge badge-gray">${RES.escapeHtml(p.brand_name)}</span>
-            <span class="badge badge-gray">${RES.escapeHtml(p.item_code)}</span>
-            ${p.in_stock ? `<span class="badge badge-green">In Stock (${p.stock_quantity} available)</span>` : `<span class="badge badge-red">Out of Stock</span>`}
-          </div>
+    const wishBtn = document.getElementById("detail-wishlist-btn");
+    wishBtn.setAttribute("data-wishlist-id", String(p.item_id));
+    wishBtn.classList.toggle("active", RES.isWishlisted(p.item_id));
 
-          <h1 style="margin:0 0 10px;font-size:clamp(1.4rem,2.4vw,1.9rem);line-height:1.25;letter-spacing:-0.02em">${RES.escapeHtml(p.item_name)}</h1>
+    const cmpBtn = document.getElementById("detail-compare-btn");
+    cmpBtn.textContent = RES.getCompareIds().includes(Number(p.item_id)) ? "In Compare List" : "Compare (Max 3)";
 
-          <div class="rating-row" style="font-size:0.9rem">
-            <span class="stars">${RES.renderStars(p.avg_rating)}</span>
-            <strong>${p.avg_rating}</strong>
-            <span>(${p.review_count} verified buyer review${p.review_count === 1 ? "" : "s"})</span>
-          </div>
+    // WAPDA Monthly Bill Estimator
+    const estCard = document.getElementById("estimator-card");
+    if (p.wattage) {
+      estCard.classList.remove("hidden");
+      document.getElementById("est-tariff-badge").textContent = "Tariff: Rs. " + currentTariff.toFixed(2) + "/kWh";
+      document.getElementById("est-wattage").textContent = p.wattage + " Watts";
+      bindBillEstimator(Number(p.wattage));
+    } else {
+      estCard.classList.add("hidden");
+    }
 
-          <p style="margin:10px 0 0;color:var(--ink-soft);font-size:0.95rem">${RES.escapeHtml(p.description)}</p>
+    // Technical Specs Table
+    const specsBody = document.getElementById("specs-tbody");
+    specsBody.replaceChildren();
+    addSpecRow(specsBody, "Brand", p.brand_name);
+    addSpecRow(specsBody, "Category", p.category_name);
+    addSpecRow(specsBody, "Capacity / Size", p.capacity || "Standard");
+    if (p.wattage) addSpecRow(specsBody, "Power Consumption", p.wattage + " Watts");
+    Object.entries(p.specs || {}).forEach(function (pair) {
+      addSpecRow(specsBody, pair[0], pair[1]);
+    });
 
-          <div class="detail-price-box">
-            <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
-              <span class="detail-price">${RES.formatPKR(price)}</span>
-              ${orig > price ? `<span class="price-old" style="font-size:1rem">${RES.formatPKR(orig)}</span>` : ""}
-              ${saved > 0 ? `<span class="badge badge-red">Save ${RES.formatPKR(saved)}</span>` : ""}
-            </div>
-            <div style="font-size:0.82rem;color:var(--green);margin-top:6px;font-weight:600">
-              Earn +${Math.floor(price / 100)} Loyalty Points on this purchase • Official Brand Warranty Included
-            </div>
-          </div>
+    // Verified Reviews
+    document.getElementById("rev-big-score").textContent = String(p.avg_rating);
+    document.getElementById("rev-big-stars").textContent = RES.renderStars(p.avg_rating);
+    document.getElementById("rev-summary-note").textContent =
+      "Based on " + p.review_count + " verified buyer " + (p.review_count === 1 ? "review" : "reviews");
 
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-            <div class="qty-control">
-              <button type="button" onclick="adjustDetailQty(-1)">−</button>
-              <span id="detail-qty">1</span>
-              <button type="button" onclick="adjustDetailQty(1)">+</button>
-            </div>
-            <button type="button" class="btn btn-primary btn-lg" style="flex:1;min-width:180px" ${!p.in_stock ? "disabled" : ""}
-              onclick="RES.addToCart(${p.item_id}, selectedQty)">
-              ${RES.icons.cart} ${p.in_stock ? "Add to Shopping Cart" : "Currently Out of Stock"}
-            </button>
-          </div>
+    document.getElementById("rev-guest-note").classList.toggle("hidden", Boolean(RES.user));
+    document.getElementById("rev-already-badge").classList.toggle("hidden", !RES.user || !data.already_reviewed);
+    document.getElementById("rev-not-buyer-note").classList.toggle("hidden", !RES.user || data.already_reviewed || data.can_review);
+    document.getElementById("submit-review-form").classList.toggle("hidden", !RES.user || data.already_reviewed || !data.can_review);
 
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn btn-outline btn-sm" onclick="RES.addToWishlist(${p.item_id})">
-              ${RES.icons.heart} ${data.in_wishlist ? "Saved in Wishlist" : "Add to Wishlist"}
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="RES.toggleCompare(${p.item_id}, '${RES.escapeHtml(p.item_name).replace(/'/g, "")}')">
-              ${RES.icons.compare} ${isCompared ? "In Compare List" : "Compare (Max 3)"}
-            </button>
-            <button type="button" class="btn btn-soft btn-sm" onclick="openAlertModal()">
-              ${RES.icons.bell} Set Price Drop Alert
-            </button>
-          </div>
+    renderReviewsList(data.reviews || []);
 
-          ${estimatorHtml}
-        </div>
-      </section>
+    // Related Products
+    const relSection = document.getElementById("related-section");
+    const relGrid = document.getElementById("related-grid");
+    relGrid.replaceChildren();
+    if (data.related && data.related.length) {
+      relSection.classList.remove("hidden");
+      data.related.forEach(function (rp) {
+        relGrid.appendChild(RES.buildProductCard(rp));
+      });
+    } else {
+      relSection.classList.add("hidden");
+    }
 
-      <!-- Technical Specifications -->
-      <section style="padding:18px 0 36px">
-        <h2 class="section-title" style="margin-bottom:16px">Technical Specifications</h2>
-        <table class="specs-table">
-          <tbody>
-            <tr><th>Brand</th><td>${RES.escapeHtml(p.brand_name)}</td></tr>
-            <tr><th>Category</th><td>${RES.escapeHtml(p.category_name)}</td></tr>
-            <tr><th>Capacity / Size</th><td>${RES.escapeHtml(p.capacity || "Standard")}</td></tr>
-            ${p.wattage ? `<tr><th>Power Consumption</th><td>${p.wattage} Watts</td></tr>` : ""}
-            ${specsRows}
-          </tbody>
-        </table>
-      </section>
-
-      <!-- Verified Customer Reviews -->
-      <section style="padding:20px 0 42px;border-top:1px solid var(--border)">
-        <h2 class="section-title" style="margin-bottom:20px">Verified Customer Reviews</h2>
-        <div class="reviews-grid">
-          <div class="panel-card" style="margin:0">
-            <div style="font-size:2.4rem;font-weight:800;line-height:1">${p.avg_rating}</div>
-            <div class="stars" style="font-size:1.2rem;margin:6px 0">${RES.renderStars(p.avg_rating)}</div>
-            <div style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:18px">Based on ${p.review_count} verified purchase review${p.review_count === 1 ? "" : "s"}</div>
-            ${renderReviewFormBlock(data)}
-          </div>
-          <div id="reviews-list-wrap">
-            ${renderReviewsList(data.reviews || [])}
-          </div>
-        </div>
-      </section>
-
-      <!-- Related Products -->
-      ${
-        data.related && data.related.length
-          ? `<section style="padding:28px 0 48px;border-top:1px solid var(--border)">
-              <h2 class="section-title" style="margin-bottom:20px">Related Appliances</h2>
-              <div class="product-grid">${data.related.map((rp) => RES.productCardHtml(rp)).join("")}</div>
-            </section>`
-          : ""
-      }
-    `;
-
-    if (p.wattage) bindBillEstimator(p.wattage);
-    bindReviewForm(p.item_id);
+    loading.classList.add("hidden");
+    notFound.classList.add("hidden");
+    content.classList.remove("hidden");
   } catch (err) {
-    root.innerHTML = `<div class="empty-state" style="margin:40px 0"><h3>Product Not Found</h3><p>${RES.escapeHtml(err.message)}</p><a href="/catalog.html" class="btn btn-primary btn-sm" style="margin-top:12px">Back to Catalog</a></div>`;
+    loading.classList.add("hidden");
+    content.classList.add("hidden");
+    document.getElementById("product-error-text").textContent = err.message;
+    notFound.classList.remove("hidden");
   }
 }
 
-window.switchGalleryImg = function (src, btn) {
-  document.getElementById("main-product-img").src = src;
-  document.querySelectorAll(".thumb-btn").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-};
+function addSpecRow(tbody, label, val) {
+  const row = RES.cloneTemplate("tpl-spec-row");
+  row.querySelector("th").textContent = label;
+  row.querySelector("td").textContent = String(val || "—");
+  tbody.appendChild(row);
+}
 
-window.adjustDetailQty = function (delta) {
+function renderReviewsList(reviews) {
+  const list = document.getElementById("reviews-list-wrap");
+  const empty = document.getElementById("reviews-empty");
+  list.replaceChildren();
+
+  if (!reviews.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+
+  empty.classList.add("hidden");
+  reviews.forEach(function (r) {
+    const card = RES.cloneTemplate("tpl-review-card");
+    card.querySelector(".rev-name").textContent = r.reviewer_name;
+    card.querySelector(".rev-verified").classList.toggle("hidden", !r.is_verified_buyer);
+    card.querySelector(".rev-date").textContent = (r.created_at || "").slice(0, 10);
+    card.querySelector(".rev-stars").textContent = RES.renderStars(r.rating);
+    card.querySelector(".rev-body").textContent = r.comment;
+    list.appendChild(card);
+  });
+}
+
+function adjustQty(delta) {
   if (!currentProduct) return;
   const maxStock = Math.max(1, Number(currentProduct.stock_quantity || 1));
   selectedQty = Math.max(1, Math.min(maxStock, selectedQty + delta));
-  document.getElementById("detail-qty").textContent = selectedQty;
-};
+  document.getElementById("detail-qty").textContent = String(selectedQty);
+}
 
+// Calculates live monthly WAPDA electricity units & PKR bill as user drags the hours slider
 function bindBillEstimator(wattage) {
   const range = document.getElementById("est-hours-range");
   const num = document.getElementById("est-hours-num");
@@ -249,112 +292,31 @@ function bindBillEstimator(wattage) {
     const monthlyCost = monthlyUnits * currentTariff;
     const dailyCost = monthlyCost / 30;
 
-    document.getElementById("est-units").textContent = `${monthlyUnits.toFixed(1)} kWh`;
+    document.getElementById("est-units").textContent = monthlyUnits.toFixed(1) + " kWh";
     document.getElementById("est-daily").textContent = RES.formatPKR(dailyCost);
     document.getElementById("est-monthly").textContent = RES.formatPKR(monthlyCost);
   }
 
-  range.addEventListener("input", () => {
+  range.oninput = function () {
     num.value = range.value;
     compute(range.value);
-  });
-  num.addEventListener("input", () => {
+  };
+  num.oninput = function () {
     const v = Math.max(1, Math.min(24, Number(num.value) || 1));
     range.value = v;
     compute(v);
-  });
+  };
   compute(range.value);
 }
 
-function renderReviewFormBlock(data) {
-  if (!RES.user) {
-    return `<p style="font-size:0.86rem;color:var(--ink-soft);margin:0">Sign in to write a review after purchasing this product. <a href="/auth.html" style="color:var(--brand);font-weight:700">Sign In &rarr;</a></p>`;
-  }
-  if (data.already_reviewed) {
-    return `<div class="badge badge-green">You have already reviewed this product. Thank you!</div>`;
-  }
-  if (!data.can_review) {
-    return `<p style="font-size:0.84rem;color:var(--ink-muted);margin:0">Only <strong>Verified Buyers</strong> who have ordered this appliance can submit a rating, preventing fake spam reviews.</p>`;
-  }
-  return `
-    <form id="submit-review-form">
-      <div class="form-group">
-        <label>Your Star Rating</label>
-        <div class="star-picker" id="star-picker">
-          ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star-pick filled" data-val="${n}">★</button>`).join("")}
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="rev-comment">Write Your Experience (+25 Bonus Points)</label>
-        <textarea class="textarea" id="rev-comment" required placeholder="Share cooling performance, build quality, or delivery experience..."></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%">Publish Verified Review</button>
-    </form>
-  `;
-}
-
-function renderReviewsList(reviews) {
-  if (!reviews.length) {
-    return `<div class="empty-state"><h3>No Reviews Available</h3><p>Be the first verified buyer to review this appliance and earn 25 loyalty points.</p></div>`;
-  }
-  return reviews
-    .map(
-      (r) => `
-      <div class="review-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap">
-          <div style="display:flex;align-items:center;gap:8px">
-            <strong>${RES.escapeHtml(r.reviewer_name)}</strong>
-            ${r.is_verified_buyer ? `<span class="badge badge-green">✓ Verified Buyer</span>` : ""}
-          </div>
-          <span style="font-size:0.78rem;color:var(--ink-muted)">${RES.escapeHtml((r.created_at || "").slice(0, 10))}</span>
-        </div>
-        <div class="stars" style="margin-bottom:6px">${RES.renderStars(r.rating)}</div>
-        <p style="margin:0;color:var(--ink-soft);font-size:0.92rem">${RES.escapeHtml(r.comment)}</p>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function bindReviewForm(itemId) {
-  const picker = document.getElementById("star-picker");
-  if (picker) {
-    picker.querySelectorAll(".star-pick").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedRating = Number(btn.dataset.val);
-        picker.querySelectorAll(".star-pick").forEach((b) => {
-          b.classList.toggle("filled", Number(b.dataset.val) <= selectedRating);
-        });
-      });
-    });
-  }
-
-  const form = document.getElementById("submit-review-form");
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const res = await RES.api(`/api/products/${itemId}/reviews`, {
-          method: "POST",
-          body: { rating: selectedRating, comment: document.getElementById("rev-comment").value.trim() },
-        });
-        RES.toast(res.message, "success");
-        await loadProductPage(itemId);
-      } catch (err) {
-        RES.toast(err.message, "error");
-      }
-    });
-  }
-}
-
-window.openAlertModal = function () {
+function openAlertModal() {
   if (!currentProduct) return;
   document.getElementById("alert-current-price").textContent = RES.formatPKR(currentProduct.price);
   const suggested = Math.max(1000, Math.round(Number(currentProduct.price) * 0.92));
   document.getElementById("alert-target-input").value = suggested;
   document.getElementById("price-alert-modal").classList.add("open");
-};
+}
 
-window.closeAlertModal = function () {
+function closeAlertModal() {
   document.getElementById("price-alert-modal").classList.remove("open");
-};
+}

@@ -104,7 +104,7 @@ def get_connection():
                 "DATABASE_URL is set for PostgreSQL, but psycopg2-binary is not installed. "
                 "Run: pip install psycopg2-binary"
             )
-        conn = psycopg2.connect(_normalize_pg_url(Config.DATABASE_URL))
+        conn = psycopg2.connect(_normalize_pg_url(Config.DATABASE_URL), connect_timeout=8)
         try:
             yield conn
             conn.commit()

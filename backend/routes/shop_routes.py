@@ -84,7 +84,161 @@ def _validate_coupon_code(code, subtotal):
     return {"coupon": coupon, "discount_amount": discount}, None
 
 
-# --- Cart Management (Module 4) ---
+def _guest_cart_snapshot(raw_items):
+    """Builds a live cart snapshot for guest visitors (not logged in) using real DB prices & stock."""
+    clean_map = {}
+    for entry in raw_items or []:
+        try:
+            iid = int(entry.get("item_id"))
+            qty = max(1, int(entry.get("quantity") or 1))
+            clean_map[iid] = clean_map.get(iid, 0) + qty
+        except (TypeError, ValueError, AttributeError):
+            continue
+
+    if not clean_map:
+        return {
+            "cart_id": None,
+            "items": [],
+            "subtotal": 0.0,
+            "total_items": 0,
+            "loyalty_points": 0,
+            "loyalty_pkr_per_point": LOYALTY_PKR_PER_POINT,
+        }
+
+    ids = list(clean_map.keys())
+    placeholders = ",".join("?" for _ in ids)
+    rows = query_all(
+        f"""
+        SELECT i.item_id, i.item_name, i.item_code, i.price, i.stock_quantity, i.status, i.capacity,
+               b.brand_name, c.category_name,
+               (SELECT image_path FROM item_images WHERE item_id = i.item_id ORDER BY is_primary DESC, image_id ASC LIMIT 1) AS image
+        FROM items i
+        JOIN brands b ON b.brand_id = i.brand_id
+        JOIN categories c ON c.category_id = i.category_id
+        WHERE i.item_id IN ({placeholders}) AND i.status != 'Deleted'
+        """,
+        tuple(ids),
+    )
+
+    items = []
+    subtotal = 0.0
+    total_qty = 0
+    for r in rows:
+        item = dict(r)
+        qty = clean_map.get(int(item["item_id"]), 1)
+        item["quantity"] = qty
+        item["line_total"] = round(float(item["price"]) * qty, 2)
+        item["available"] = item["status"] == "Active" and int(item["stock_quantity"]) >= qty
+        subtotal += item["line_total"]
+        total_qty += qty
+        items.append(item)
+
+    return {
+        "cart_id": None,
+        "items": items,
+        "subtotal": round(subtotal, 2),
+        "total_items": total_qty,
+        "loyalty_points": 0,
+        "loyalty_pkr_per_point": LOYALTY_PKR_PER_POINT,
+    }
+
+
+def _fetch_full_order(order_id):
+    order = query_one(
+        """
+        SELECT o.*,
+               COALESCE(NULLIF(o.customer_name, ''), u.full_name, 'Guest Customer') AS customer_name,
+               COALESCE(NULLIF(o.customer_email, ''), u.email, '') AS customer_email,
+               p.payment_method, p.transaction_id, p.account_number, p.status AS payment_status, p.paid_at,
+               c.code AS coupon_code,
+               d.full_name AS driver_name, d.phone AS driver_phone, d.vehicle_number AS driver_vehicle,
+               od.assigned_at, od.delivery_status, od.delivered_at
+        FROM orders o
+        LEFT JOIN users u ON u.user_id = o.user_id
+        LEFT JOIN payments p ON p.order_id = o.order_id
+        LEFT JOIN coupons c ON c.coupon_id = o.coupon_id
+        LEFT JOIN order_drivers od ON od.order_id = o.order_id
+        LEFT JOIN drivers d ON d.driver_id = od.driver_id
+        WHERE o.order_id = ?
+        """,
+        (order_id,),
+    )
+    if not order:
+        return None
+    order["items"] = query_all(
+        """
+        SELECT oi.*, i.item_name, i.item_code, b.brand_name,
+               (SELECT image_path FROM item_images WHERE item_id = i.item_id ORDER BY is_primary DESC, image_id ASC LIMIT 1) AS image
+        FROM order_items oi
+        JOIN items i ON i.item_id = oi.item_id
+        JOIN brands b ON b.brand_id = i.brand_id
+        WHERE oi.order_id = ?
+        """,
+        (order_id,),
+    )
+    return order
+
+
+@shop_bp.route("/cart/guest-summary", methods=["POST"])
+def guest_cart_summary():
+    """Returns live prices, stock status, and subtotal for a guest visitor's cart."""
+    data = request.get_json(silent=True) or {}
+    snap = _guest_cart_snapshot(data.get("items") or [])
+    return jsonify(snap), 200
+
+
+@shop_bp.route("/cart/merge", methods=["POST"])
+@login_required
+def merge_guest_cart():
+    """Merges locally stored guest cart items into a customer's account cart after login."""
+    user = get_current_user()
+    data = request.get_json(silent=True) or {}
+    cart_id = _get_or_create_cart(user["user_id"])
+    for entry in data.get("items") or []:
+        try:
+            item_id = int(entry.get("item_id"))
+            qty = max(1, int(entry.get("quantity") or 1))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        item = query_one("SELECT item_id, stock_quantity, status FROM items WHERE item_id = ?", (item_id,))
+        if not item or item["status"] != "Active" or int(item["stock_quantity"]) <= 0:
+            continue
+        existing = query_one("SELECT cart_item_id, quantity FROM cart_items WHERE cart_id = ? AND item_id = ?", (cart_id, item_id))
+        if existing:
+            new_qty = min(int(item["stock_quantity"]), int(existing["quantity"]) + qty)
+            execute("UPDATE cart_items SET quantity = ? WHERE cart_item_id = ?", (new_qty, existing["cart_item_id"]))
+        else:
+            execute(
+                "INSERT INTO cart_items (cart_id, item_id, quantity, added_at) VALUES (?, ?, ?, ?)",
+                (cart_id, item_id, min(int(item["stock_quantity"]), qty), now_str()),
+            )
+    return jsonify({"cart": _cart_snapshot(user["user_id"])}), 200
+
+
+@shop_bp.route("/wishlist/merge", methods=["POST"])
+@login_required
+def merge_guest_wishlist():
+    """Merges locally stored guest wishlist IDs into the user's account wishlist after login."""
+    user = get_current_user()
+    data = request.get_json(silent=True) or {}
+    for raw_id in data.get("ids") or []:
+        try:
+            item_id = int(raw_id)
+        except (TypeError, ValueError):
+            continue
+        if not query_one("SELECT item_id FROM items WHERE item_id = ? AND status != 'Deleted'", (item_id,)):
+            continue
+        if not query_one("SELECT wishlist_id FROM wishlists WHERE user_id = ? AND item_id = ?", (user["user_id"], item_id)):
+            execute(
+                "INSERT INTO wishlists (user_id, item_id, added_at) VALUES (?, ?, ?)",
+                (user["user_id"], item_id, now_str()),
+            )
+    rows = query_all("SELECT item_id FROM wishlists WHERE user_id = ?", (user["user_id"],))
+    ids = [int(r["item_id"]) for r in rows]
+    return jsonify({"wishlist_ids": ids, "wishlist_count": len(ids)}), 200
+
+
+# --- Cart Management ---
 
 @shop_bp.route("/cart", methods=["GET"])
 @login_required
@@ -182,15 +336,26 @@ def active_coupons():
 
 
 @shop_bp.route("/coupons/apply", methods=["POST"])
-@login_required
 def apply_coupon():
     user = get_current_user()
     data = request.get_json(silent=True) or {}
-    snap = _cart_snapshot(user["user_id"])
-    if snap["subtotal"] <= 0:
+
+    if user:
+        snap = _cart_snapshot(user["user_id"])
+        subtotal = snap["subtotal"]
+    else:
+        if data.get("items"):
+            subtotal = _guest_cart_snapshot(data.get("items"))["subtotal"]
+        else:
+            try:
+                subtotal = float(data.get("subtotal") or 0)
+            except (TypeError, ValueError):
+                subtotal = 0.0
+
+    if subtotal <= 0:
         return jsonify({"error": "Your cart is empty."}), 400
 
-    res, err = _validate_coupon_code(data.get("code"), snap["subtotal"])
+    res, err = _validate_coupon_code(data.get("code"), subtotal)
     if err:
         return jsonify({"error": err}), 400
 
@@ -199,33 +364,45 @@ def apply_coupon():
             "message": f"Coupon {res['coupon']['code']} applied ({int(res['coupon']['discount_percent'])}% off)!",
             "coupon": res["coupon"],
             "discount_amount": res["discount_amount"],
-            "new_total": round(snap["subtotal"] - res["discount_amount"], 2),
+            "new_total": round(subtotal - res["discount_amount"], 2),
         }
     ), 200
 
 
-# --- Checkout, Payments & Orders (Modules 5 & 6) ---
+# --- Checkout, Payments & Orders ---
 
 @shop_bp.route("/orders", methods=["POST"])
-@login_required
 def place_order():
     """
-    Handles complete checkout:
-      - validates cart & stock
-      - applies optional coupon + optional loyalty point redemption
-      - records COD, JazzCash, or EasyPaisa payment (with simulated online transaction ID)
-      - deducts stock, awards loyalty points (1 pt / Rs. 100), clears cart, logs notification
+    Handles checkout for BOTH guest visitors (no account required) and signed-in customers:
+      - validates items & live stock directly against the database
+      - applies optional coupon + optional loyalty points (for signed-in members)
+      - records COD, JazzCash, or EasyPaisa payment with transaction ID
+      - updates stock, awards points to signed-in buyers, and returns the full invoice payload
     """
     user = get_current_user()
     data = request.get_json(silent=True) or {}
 
-    delivery_address = (data.get("delivery_address") or user["address"] or "").strip()
+    if user:
+        customer_name = (data.get("customer_name") or user["full_name"] or "").strip()
+        customer_email = (data.get("customer_email") or user["email"] or "").strip().lower()
+        delivery_address = (data.get("delivery_address") or user["address"] or "").strip()
+        phone = (data.get("phone") or user["phone"] or "").strip()
+        snap = _cart_snapshot(user["user_id"])
+    else:
+        customer_name = (data.get("customer_name") or "").strip()
+        customer_email = (data.get("customer_email") or "").strip().lower()
+        delivery_address = (data.get("delivery_address") or "").strip()
+        phone = (data.get("phone") or "").strip()
+        if not customer_name:
+            return jsonify({"error": "Please enter your full name to place the order."}), 400
+        snap = _guest_cart_snapshot(data.get("items") or [])
+
     city = (data.get("city") or "KallurKot").strip()
-    phone = (data.get("phone") or user["phone"] or "").strip()
     payment_method = (data.get("payment_method") or "COD").strip()
     account_number = (data.get("account_number") or "").strip()
     coupon_code = (data.get("coupon_code") or "").strip()
-    redeem_points = max(0, int(data.get("redeem_points") or 0))
+    redeem_points = max(0, int(data.get("redeem_points") or 0)) if user else 0
 
     if not delivery_address or not phone:
         return jsonify({"error": "Delivery address and contact phone number are required."}), 400
@@ -236,7 +413,6 @@ def place_order():
     if payment_method in ("JazzCash", "EasyPaisa") and len(account_number) < 10:
         return jsonify({"error": f"Please enter a valid 11-digit {payment_method} mobile account number."}), 400
 
-    snap = _cart_snapshot(user["user_id"])
     if not snap["items"]:
         return jsonify({"error": "Your shopping cart is empty."}), 400
 
@@ -254,29 +430,35 @@ def place_order():
         coupon_id = res["coupon"]["coupon_id"]
         discount_amount = res["discount_amount"]
 
-    # Cap redeemed loyalty points to user balance and remaining payable amount
     after_coupon = max(0.0, subtotal - discount_amount)
-    max_usable_points = min(int(user["loyalty_points"]), int(after_coupon // LOYALTY_PKR_PER_POINT))
-    actual_redeemed = min(redeem_points, max_usable_points)
-    loyalty_discount = float(actual_redeemed * LOYALTY_PKR_PER_POINT)
+    if user:
+        max_usable_points = min(int(user["loyalty_points"]), int(after_coupon // LOYALTY_PKR_PER_POINT))
+        actual_redeemed = min(redeem_points, max_usable_points)
+        loyalty_discount = float(actual_redeemed * LOYALTY_PKR_PER_POINT)
+    else:
+        actual_redeemed = 0
+        loyalty_discount = 0.0
 
     total_amount = round(max(0.0, after_coupon - loyalty_discount), 2)
-    points_earned = int(total_amount // 100)  # FR-251: 1 point per Rs. 100 spent
+    points_earned = int(total_amount // 100) if user else 0
 
     ts = now_str()
-    order_number = f"RES-{date.today().strftime('%Y%m%d')}-{secrets.randbelow(9000) + 1000}"
+    order_number = f"RT-{date.today().strftime('%Y%m%d')}-{secrets.randbelow(9000) + 1000}"
 
     order_id = insert_and_get_id(
         """
         INSERT INTO orders (
-            order_number, user_id, coupon_id, subtotal, discount_amount, loyalty_discount,
-            points_redeemed, points_earned, total_amount, status, delivery_address, city, phone, created_at
+            order_number, user_id, customer_name, customer_email, coupon_id, subtotal, discount_amount,
+            loyalty_discount, points_redeemed, points_earned, total_amount, status,
+            delivery_address, city, phone, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?, ?, ?)
         """,
         (
             order_number,
-            user["user_id"],
+            user["user_id"] if user else None,
+            customer_name,
+            customer_email,
             coupon_id,
             subtotal,
             discount_amount,
@@ -297,7 +479,6 @@ def place_order():
             "INSERT INTO order_items (order_id, item_id, quantity, unit_price) VALUES (?, ?, ?, ?)",
             (order_id, ci["item_id"], ci["quantity"], ci["price"]),
         )
-        # Decrement inventory and auto-mark Out of Stock when quantity reaches 0 (FR-059)
         new_stock = max(0, int(ci["stock_quantity"]) - int(ci["quantity"]))
         new_status = "Out of Stock" if new_stock == 0 else "Active"
         execute(
@@ -308,7 +489,6 @@ def place_order():
     if coupon_id:
         execute("UPDATE coupons SET usage_count = usage_count + 1 WHERE coupon_id = ?", (coupon_id,))
 
-    # Payment record: online wallets get verified demo Transaction ID; COD starts as Pending
     if payment_method == "COD":
         tx_id = f"COD-{order_number}"
         pay_status = "Pending"
@@ -328,39 +508,39 @@ def place_order():
         pk_col="payment_id",
     )
 
-    # Update customer loyalty balance and record history entries
-    new_points = max(0, int(user["loyalty_points"]) - actual_redeemed + points_earned)
-    execute("UPDATE users SET loyalty_points = ? WHERE user_id = ?", (new_points, user["user_id"]))
+    if user:
+        new_points = max(0, int(user["loyalty_points"]) - actual_redeemed + points_earned)
+        execute("UPDATE users SET loyalty_points = ? WHERE user_id = ?", (new_points, user["user_id"]))
 
-    if actual_redeemed > 0:
-        execute(
-            """
-            INSERT INTO loyalty_transactions (user_id, order_id, points_earned, points_redeemed, transaction_type, note, created_at)
-            VALUES (?, ?, 0, ?, 'Checkout Redemption', ?, ?)
-            """,
-            (user["user_id"], order_id, actual_redeemed, f"Redeemed Rs. {int(loyalty_discount):,} on {order_number}", ts),
+        if actual_redeemed > 0:
+            execute(
+                """
+                INSERT INTO loyalty_transactions (user_id, order_id, points_earned, points_redeemed, transaction_type, note, created_at)
+                VALUES (?, ?, 0, ?, 'Checkout Redemption', ?, ?)
+                """,
+                (user["user_id"], order_id, actual_redeemed, f"Redeemed Rs. {int(loyalty_discount):,} on {order_number}", ts),
+            )
+        if points_earned > 0:
+            execute(
+                """
+                INSERT INTO loyalty_transactions (user_id, order_id, points_earned, points_redeemed, transaction_type, note, created_at)
+                VALUES (?, ?, ?, 0, 'Purchase Earned', ?, ?)
+                """,
+                (user["user_id"], order_id, points_earned, f"Earned on order {order_number}", ts),
+            )
+
+        execute("DELETE FROM cart_items WHERE cart_id = ?", (snap["cart_id"],))
+
+        send_and_log_notification(
+            user["user_id"],
+            "Order Confirmation",
+            f"Order {order_number} Confirmed",
+            f"Thank you for ordering from Rana Traders! Order {order_number} (Rs. {int(total_amount):,}, {payment_method}) has been placed. Estimated delivery: 2–4 business days.",
+            channel="Email",
+            recipient_email=user["email"],
         )
-    if points_earned > 0:
-        execute(
-            """
-            INSERT INTO loyalty_transactions (user_id, order_id, points_earned, points_redeemed, transaction_type, note, created_at)
-            VALUES (?, ?, ?, 0, 'Purchase Earned', ?, ?)
-            """,
-            (user["user_id"], order_id, points_earned, f"Earned on order {order_number}", ts),
-        )
 
-    # Clear shopping cart after successful checkout
-    execute("DELETE FROM cart_items WHERE cart_id = ?", (snap["cart_id"],))
-
-    # Send order confirmation notification (FR-257 / FR-258)
-    send_and_log_notification(
-        user["user_id"],
-        "Order Confirmation",
-        f"Order {order_number} Confirmed",
-        f"Thank you for ordering from Rana Traders! Order {order_number} (Rs. {int(total_amount):,}, {payment_method}) has been placed. Estimated delivery: 2–4 business days.",
-        channel="Email",
-        recipient_email=user["email"],
-    )
+    full_order = _fetch_full_order(order_id)
 
     return jsonify(
         {
@@ -371,8 +551,28 @@ def place_order():
             "payment_status": pay_status,
             "total_amount": total_amount,
             "points_earned": points_earned,
+            "order": full_order,
         }
     ), 201
+
+
+@shop_bp.route("/orders/track", methods=["GET"])
+def track_guest_order():
+    """Lets any customer (including guests without an account) track an order by Order # and Phone."""
+    order_number = (request.args.get("order_number") or "").strip().upper()
+    phone_raw = "".join(ch for ch in (request.args.get("phone") or "") if ch.isdigit())
+    if not order_number or len(phone_raw) < 4:
+        return jsonify({"error": "Please enter your Order Number and contact phone number."}), 400
+
+    row = query_one("SELECT order_id, phone FROM orders WHERE UPPER(order_number) = UPPER(?)", (order_number,))
+    if not row:
+        return jsonify({"error": "No order found with that Order Number."}), 404
+
+    saved_digits = "".join(ch for ch in (row["phone"] or "") if ch.isdigit())
+    if not saved_digits.endswith(phone_raw[-7:]):
+        return jsonify({"error": "Phone number does not match this order."}), 403
+
+    return jsonify({"order": _fetch_full_order(row["order_id"])}), 200
 
 
 @shop_bp.route("/orders", methods=["GET"])
@@ -414,40 +614,13 @@ def my_orders():
 @login_required
 def order_detail(order_id):
     user = get_current_user()
-    order = query_one(
-        """
-        SELECT o.*, u.full_name AS customer_name, u.email AS customer_email,
-               p.payment_method, p.transaction_id, p.account_number, p.status AS payment_status, p.paid_at,
-               c.code AS coupon_code,
-               d.full_name AS driver_name, d.phone AS driver_phone, d.vehicle_number AS driver_vehicle,
-               od.assigned_at, od.delivery_status, od.delivered_at
-        FROM orders o
-        JOIN users u ON u.user_id = o.user_id
-        LEFT JOIN payments p ON p.order_id = o.order_id
-        LEFT JOIN coupons c ON c.coupon_id = o.coupon_id
-        LEFT JOIN order_drivers od ON od.order_id = o.order_id
-        LEFT JOIN drivers d ON d.driver_id = od.driver_id
-        WHERE o.order_id = ?
-        """,
-        (order_id,),
-    )
+    order = _fetch_full_order(order_id)
     if not order:
         return jsonify({"error": "Order not found."}), 404
 
     if order["user_id"] != user["user_id"] and user["role"].lower() != "admin":
         return jsonify({"error": "You are not authorized to view this order."}), 403
 
-    order["items"] = query_all(
-        """
-        SELECT oi.*, i.item_name, i.item_code, b.brand_name,
-               (SELECT image_path FROM item_images WHERE item_id = i.item_id ORDER BY is_primary DESC LIMIT 1) AS image
-        FROM order_items oi
-        JOIN items i ON i.item_id = oi.item_id
-        JOIN brands b ON b.brand_id = i.brand_id
-        WHERE oi.order_id = ?
-        """,
-        (order_id,),
-    )
     return jsonify({"order": order}), 200
 
 
@@ -537,14 +710,18 @@ def add_wishlist():
 
     existing = query_one("SELECT wishlist_id FROM wishlists WHERE user_id = ? AND item_id = ?", (user["user_id"], item_id))
     if existing:
-        return jsonify({"message": "This product is already in your wishlist.", "already_saved": True}), 200
+        rows = query_all("SELECT item_id FROM wishlists WHERE user_id = ?", (user["user_id"],))
+        ids = [int(r["item_id"]) for r in rows]
+        return jsonify({"message": "This product is already in your wishlist.", "already_saved": True, "wishlist_ids": ids, "wishlist_count": len(ids)}), 200
 
     insert_and_get_id(
         "INSERT INTO wishlists (user_id, item_id, added_at) VALUES (?, ?, ?)",
         (user["user_id"], item_id, now_str()),
         pk_col="wishlist_id",
     )
-    return jsonify({"message": "Saved to your wishlist!", "already_saved": False}), 201
+    rows = query_all("SELECT item_id FROM wishlists WHERE user_id = ?", (user["user_id"],))
+    ids = [int(r["item_id"]) for r in rows]
+    return jsonify({"message": "Saved to your wishlist!", "already_saved": False, "wishlist_ids": ids, "wishlist_count": len(ids)}), 201
 
 
 @shop_bp.route("/wishlist/<int:item_id>", methods=["DELETE"])
@@ -552,7 +729,9 @@ def add_wishlist():
 def remove_wishlist(item_id):
     user = get_current_user()
     execute("DELETE FROM wishlists WHERE user_id = ? AND item_id = ?", (user["user_id"], item_id))
-    return jsonify({"message": "Removed from wishlist."}), 200
+    rows = query_all("SELECT item_id FROM wishlists WHERE user_id = ?", (user["user_id"],))
+    ids = [int(r["item_id"]) for r in rows]
+    return jsonify({"message": "Removed from wishlist.", "wishlist_ids": ids, "wishlist_count": len(ids)}), 200
 
 
 @shop_bp.route("/wishlist/<int:item_id>/move-to-cart", methods=["POST"])

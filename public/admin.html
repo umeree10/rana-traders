@@ -4,389 +4,504 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Staff Portal — Rana Traders</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23B92321'/%3E%3Cpath d='M9.5 31V13H17.2C20.2 13 22.1 14.7 22.1 17.5C22.1 19.8 20.8 21.4 18.7 21.9L22.6 31H18.9L15.4 22.4H13V31H9.5ZM13 19.6H16.8C18.1 19.6 18.8 18.9 18.8 17.7C18.8 16.5 18.1 15.8 16.8 15.8H13V19.6Z' fill='%23FFF'/%3E%3Cpath d='M23.5 13H35.5V16H31.3V31H27.7V16H23.5V13Z' fill='%23FFF'/%3E%3Crect x='24' y='33.5' width='11' height='2.4' rx='1.2' fill='%23FBBF24'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='5' fill='%23A91D1A'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='16' font-weight='800' letter-spacing='-1' fill='%23FFFFFF'%3ERT%3C/text%3E%3C/svg%3E" />
   <script>(function(){if(localStorage.getItem('rt_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');})();</script>
   <style>
-    /* Theme palette: light mode by default, dark mode via data-theme="dark" */
+    /* =====================================================================
+       1. DESIGN TOKENS (Edit colors, fonts, or corner radii in one place)
+       Light mode is the default; [data-theme="dark"] overrides for Dark mode.
+       ===================================================================== */
     :root {
-      --bg: #ffffff;
-      --bg-soft: #f7f7f9;
-      --bg-muted: #eff1f4;
+      /* Warm showroom stone surfaces — calmer and richer than stark #fff */
+      --bg: #f8f7f4;
+      --bg-soft: #f0eee9;
+      --bg-muted: #e6e3dc;
       --surface: #ffffff;
-      --ink: #1a1d21;
-      --ink-soft: #4e5661;
-      --ink-muted: #7a838f;
-      --border: #e6e8ed;
-      --border-strong: #d4d8e0;
 
-      --brand: #b92321;
-      --brand-dark: #941917;
-      --brand-soft: #fdf2f2;
-      --brand-ring: rgba(185, 35, 33, 0.16);
+      /* Carbon ink hierarchy */
+      --ink: #141518;
+      --ink-soft: #4a4e56;
+      --ink-muted: #666b75;
 
-      --gold: #d97706;
-      --gold-bright: #f59e0b;
-      --green: #15803d;
-      --green-soft: #ecfdf5;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
-      --blue: #1d4ed8;
-      --blue-soft: #eff6ff;
+      /* Subtle 1px structural borders */
+      --border: #e5e2db;
+      --border-strong: #cdc8be;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-xl: 20px;
+      /* Showroom Crimson — --brand for filled CTAs, --brand-ink for crimson text (WCAG AA) */
+      --brand: #a91d1a;
+      --brand-dark: #881512;
+      --brand-ink: #a91d1a;
+      --brand-soft: #fbf2f1;
+      --brand-ring: rgba(169, 29, 26, 0.16);
 
-      --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.05);
-      --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.06);
-      --shadow-md: 0 10px 28px rgba(17, 24, 39, 0.09);
-      --shadow-lg: 0 20px 44px rgba(17, 24, 39, 0.14);
+      /* Mature, restrained semantic tones */
+      --gold: #b4690e;
+      --green: #146c43;
+      --green-soft: #edf7f1;
+      --amber: #9a5b13;
+      --amber-soft: #fdf6e9;
+      --blue: #1e4e8c;
+      --blue-soft: #eef4fb;
 
-      --container: 1260px;
-      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      /* Clean, disciplined radii */
+      --radius-xs: 3px;
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 10px;
+
+      /* Elevation reserved exclusively for floating dropdowns and dialogs */
+      --shadow-float: 0 12px 30px rgba(20, 21, 24, 0.11), 0 2px 6px rgba(20, 21, 24, 0.05);
+      --shadow-modal: 0 24px 56px rgba(20, 21, 24, 0.22);
+
+      --container: 1240px;
+      --ease: 0.16s ease;
+
+      /* Clean typographic pairing:
+         - Primary UI & editorial display share a crisp humanist sans with weight/tracking contrast
+         - Monospace is reserved STRICTLY for real technical codes (SKUs, Order #, promo codes) */
+      --font: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
     }
 
+    /* Dark Mode palette — balanced charcoal obsidian with crisp contrast */
     [data-theme="dark"] {
-      --bg: #0f1318;
-      --bg-soft: #161b22;
-      --bg-muted: #1f2630;
-      --surface: #181e26;
-      --ink: #f1f5f9;
-      --ink-soft: #cbd5e1;
-      --ink-muted: #94a3b8;
-      --border: #28313e;
-      --border-strong: #394556;
+      --bg: #0d0e11;
+      --bg-soft: #14161b;
+      --bg-muted: #1c1f26;
+      --surface: #14161b;
 
-      --brand: #dc3533;
-      --brand-dark: #b92321;
-      --brand-soft: rgba(220, 53, 51, 0.16);
-      --brand-ring: rgba(220, 53, 51, 0.28);
+      --ink: #f2f1ed;
+      --ink-soft: #a9afb9;
+      --ink-muted: #888f9c;
 
-      --green: #4ade80;
-      --green-soft: rgba(34, 197, 94, 0.15);
-      --amber: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --blue: #60a5fa;
-      --blue-soft: rgba(59, 130, 246, 0.16);
+      --border: #232731;
+      --border-strong: #353b48;
 
-      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.56);
+      --brand: #c42f2a;
+      --brand-dark: #a62420;
+      --brand-ink: #ef645f;
+      --brand-soft: rgba(239, 100, 95, 0.14);
+      --brand-ring: rgba(239, 100, 95, 0.3);
+
+      --gold: #e09c38;
+      --green: #3fb97a;
+      --green-soft: rgba(63, 185, 122, 0.13);
+      --amber: #e2a74a;
+      --amber-soft: rgba(226, 167, 74, 0.13);
+      --blue: #6aa4e8;
+      --blue-soft: rgba(106, 164, 232, 0.13);
+
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
     }
 
+    /* =====================================================================
+       2. BASE RESET & TYPOGRAPHY HIERARCHY
+       ===================================================================== */
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
       font-family: var(--font);
+      font-size: 15px;
       color: var(--ink);
       background: var(--bg);
-      line-height: 1.55;
+      line-height: 1.58;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      color: var(--ink);
+      font-weight: 600;
     }
     img { max-width: 100%; display: block; }
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; font-size: inherit; }
     button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-size: 0.92em; }
+    .num { font-variant-numeric: tabular-nums; }
 
     .container {
       width: 100%;
       max-width: var(--container);
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 24px;
     }
 
-    /* Buttons & status pills */
+    /* Simplest sleek RT brand emblem — edit size or color right here */
+    .rt-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .rt-logo-sm { width: 28px; height: 28px; font-size: 0.78rem; }
+    .rt-logo-lg { width: 42px; height: 42px; font-size: 1.08rem; border-radius: var(--radius-md); }
+
+    /* =====================================================================
+       3. BUTTONS, STATUS LABELS, FORMS, TABLES & DIALOGS
+       Color discipline:
+         - .btn-primary (crimson) -> single main focal action per screen
+         - .btn-dark (obsidian)   -> confident secondary & catalog card actions
+         - .btn-outline           -> quiet supporting actions
+       ===================================================================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
+      gap: 7px;
+      padding: 9px 16px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
-      font-size: 0.92rem;
+      font-size: 0.87rem;
       font-weight: 600;
+      letter-spacing: -0.005em;
       line-height: 1.2;
-      transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+      transition: background-color var(--ease), border-color var(--ease), color var(--ease);
       white-space: nowrap;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn-primary { background: var(--brand); color: #ffffff; }
-    .btn-primary:hover { background: var(--brand-dark); box-shadow: 0 6px 16px rgba(185, 35, 33, 0.25); }
-    .btn-dark { background: var(--ink); color: var(--bg); }
-    .btn-dark:hover { opacity: 0.9; }
+    a:focus-visible, button:focus-visible, .input:focus-visible, .select:focus-visible, .textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .btn-primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+
+    .btn-dark { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .btn-dark:hover { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+
     .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
     .btn-outline:hover { border-color: var(--ink); background: var(--bg-soft); }
-    .btn-soft { background: var(--brand-soft); color: var(--brand); border-color: rgba(185, 35, 33, 0.16); }
-    .btn-soft:hover { background: var(--brand); color: #ffffff; }
+
+    .btn-soft { background: var(--brand-soft); color: var(--brand-ink); border-color: rgba(169, 29, 26, 0.22); }
+    .btn-soft:hover { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+
     .btn-ghost { background: transparent; color: var(--ink-soft); }
     .btn-ghost:hover { background: var(--bg-soft); color: var(--ink); }
-    .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
-    .btn-lg { padding: 13px 24px; font-size: 0.98rem; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
 
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+    .btn-lg { padding: 11px 22px; font-size: 0.92rem; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; pointer-events: none; }
+
+    /* Compact square Wishlist heart button seated right beside Add to Cart */
+    .btn-icon-wish {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+    .btn-icon-wish:hover { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
+    .btn-icon-wish.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+    .btn-icon-wish.active svg { fill: var(--brand-ink); }
+
+    /* Clean sentence-case status labels (no uppercase monospace yelling) */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
       font-size: 0.74rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
+      line-height: 1.25;
+      white-space: nowrap;
     }
     .badge-green { background: var(--green-soft); color: var(--green); }
-    .badge-red { background: var(--brand-soft); color: var(--brand); }
+    .badge-red { background: var(--brand-soft); color: var(--brand-ink); }
     .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
-    .badge-gray { background: var(--bg-muted); color: var(--ink-soft); }
+    .badge-gray { background: var(--bg-soft); color: var(--ink-soft); border: 1px solid var(--border); }
 
-    .brand-mark-svg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      filter: drop-shadow(0 3px 8px rgba(185, 35, 33, 0.22));
-    }
-
-    /* Forms, modals, toasts & empty states */
+    /* Clean form controls */
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-group label { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+    .form-group label { font-size: 0.83rem; font-weight: 600; color: var(--ink-soft); }
     .input, .select, .textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       background: var(--surface);
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+      transition: border-color var(--ease), box-shadow var(--ease);
     }
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px var(--brand-ring);
-    }
-    .textarea { resize: vertical; min-height: 90px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-ring); }
+    .textarea { resize: vertical; min-height: 92px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Clean data tables used by invoices, loyalty history, and staff portal */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .data-table th, .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    .data-table th {
+      background: var(--bg-soft);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover { background: var(--bg); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .inv-col-right { text-align: right; }
 
     .empty-state {
       text-align: center;
-      padding: 52px 24px;
-      background: var(--bg-soft);
-      border: 1px dashed var(--border-strong);
+      padding: 44px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       color: var(--ink-muted);
     }
-    .empty-state h3 { margin: 0 0 6px; color: var(--ink); }
+    .empty-state h3 { margin: 0 0 6px; font-size: 1.04rem; color: var(--ink); }
+    .empty-state p { margin: 0; font-size: 0.88rem; }
+    .stars { color: var(--gold); letter-spacing: 0.5px; font-size: 0.82rem; }
 
-    .stars { color: var(--gold-bright); letter-spacing: 1px; font-size: 0.86rem; }
-
+    /* Toast notices */
     .toast-stack {
       position: fixed;
-      top: 84px;
+      top: 76px;
       right: 20px;
-      z-index: 150;
+      z-index: 160;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 360px;
+      gap: 8px;
+      max-width: min(350px, calc(100vw - 32px));
     }
     .toast {
-      background: #1a1d21;
-      color: #ffffff;
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      font-size: 0.88rem;
+      background: #17191e;
+      color: #f2f1ed;
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #2c313c;
+      border-left: 3px solid var(--brand);
+      box-shadow: var(--shadow-float);
+      font-size: 0.85rem;
       font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border-left: 4px solid var(--brand);
-      animation: slideInToast 0.25s ease;
-    }
-    [data-theme="dark"] .toast {
-      background: #1f2630;
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--brand);
     }
     .toast.success { border-left-color: #22c55e; }
     .toast.error { border-left-color: #ef4444; }
     .toast.info { border-left-color: #3b82f6; }
-    @keyframes slideInToast {
-      from { opacity: 0; transform: translateX(24px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
 
+    /* Modals & Cart/Wishlist Popup Alert */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 140;
-      background: rgba(10, 14, 20, 0.62);
-      backdrop-filter: blur(3px);
+      z-index: 150;
+      background: rgba(13, 14, 17, 0.56);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
       width: 100%;
       max-width: 520px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: var(--shadow-lg);
-      animation: modalPop 0.2s ease;
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+      box-shadow: var(--shadow-modal);
     }
     .modal-header {
-      padding: 18px 22px;
+      padding: 15px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
-    .modal-header h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
+    .modal-header h3 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
     .modal-close {
-      border: none;
+      border: 1px solid var(--border);
       background: var(--bg-soft);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
       display: grid;
       place-items: center;
       color: var(--ink-soft);
+      font-size: 1.1rem;
+      line-height: 1;
     }
-    .modal-close:hover { background: var(--brand-soft); color: var(--brand); }
-    .modal-body { padding: 20px 22px; }
-    /* Staff & Store Manager portal layout */
-    .admin-body { background: var(--bg-soft); min-height: 100vh; }
-    .admin-shell { display: grid; grid-template-columns: 252px 1fr; min-height: 100vh; }
+    .modal-close:hover { border-color: var(--brand); color: var(--brand); }
+    .modal-body { padding: 20px; }
+
+    /* Sleek Popup Alert dialog when adding to Cart or Wishlist */
+    .popup-alert-box { max-width: 380px; padding: 24px 22px 20px; }
+    .popup-alert-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .popup-alert-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .popup-alert-icon.wish { background: var(--brand-soft); color: var(--brand-ink); }
+    .popup-alert-title { margin: 0; font-size: 1rem; font-weight: 600; }
+    .popup-alert-msg { margin: 0 0 18px; font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55; }
+    .popup-alert-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    /* =====================================================================
+       4. OPERATIONS CONSOLE — CLEAN STAFF PORTAL LAYOUT & MOBILE RAIL
+       ===================================================================== */
+    .admin-body { background: var(--bg); min-height: 100vh; }
+    .admin-shell { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
+
+    /* Calm obsidian sidebar with crisp hairline border */
     .admin-sidebar {
-      background: #14171b;
-      color: #d1d5db;
+      background: #121418;
+      color: #a7adb7;
       display: flex;
       flex-direction: column;
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-right: 1px solid #232730;
     }
-    [data-theme="dark"] .admin-sidebar { background: #0a0d12; border-right-color: var(--border); }
-    .admin-brand {
-      padding: 20px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-    .admin-brand strong { color: #ffffff; font-size: 1rem; display: block; }
-    .admin-brand small { color: #9ca3af; font-size: 0.74rem; }
-    .admin-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-    .admin-nav-section {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: #6b7280;
-      padding: 12px 10px 4px;
-    }
+    .admin-brand { padding: 16px 16px 15px; border-bottom: 1px solid #232730; display: flex; align-items: center; gap: 10px; }
+    .admin-brand strong { color: #f2f1ed; font-size: 0.96rem; display: block; letter-spacing: -0.02em; }
+    .admin-brand small { color: #838a97; font-size: 0.72rem; }
+    .admin-nav { padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .admin-nav-section { font-size: 0.71rem; font-weight: 600; color: #6c7380; padding: 12px 10px 4px; }
     .admin-nav button {
       width: 100%;
       border: none;
       background: transparent;
-      color: #cbd5e1;
-      padding: 9px 12px;
-      border-radius: 7px;
+      color: #a7adb7;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
       text-align: left;
-      font-size: 0.87rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: background var(--transition), color var(--transition);
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background-color var(--ease), color var(--ease);
     }
-    .admin-nav button:hover { background: rgba(255, 255, 255, 0.07); color: #ffffff; }
-    .admin-nav button.active { background: var(--brand); color: #ffffff; }
+    .admin-nav button:hover { background: #1a1e25; color: #f2f1ed; }
+    .admin-nav button.active { background: #1f242d; color: #ffffff; font-weight: 600; box-shadow: inset 2px 0 0 var(--brand); }
+    .admin-sidebar-foot { padding: 12px; border-top: 1px solid #232730; display: flex; gap: 8px; }
 
     .admin-main { display: flex; flex-direction: column; min-width: 0; }
     .admin-topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 26px;
+      padding: 13px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .admin-content { padding: 24px 26px 48px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; }
-    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; }
-    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; }
+    .admin-content { padding: 24px 26px 52px; }
+
+    .theme-toggle-btn { border: 1px solid var(--border-strong); background: var(--bg); border-radius: var(--radius-sm); padding: 6px 11px; color: var(--ink-soft); font-size: 0.81rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+    .theme-toggle-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .theme-toggle-btn .theme-sun { display: none; }
+    [data-theme="dark"] .theme-toggle-btn .theme-moon { display: none; }
+    [data-theme="dark"] .theme-toggle-btn .theme-sun { display: inline-flex; align-items: center; gap: 5px; }
+    .theme-toggle-btn .theme-moon { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Seamless 1px connected KPI bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .kpi-card { background: var(--surface); padding: 16px 18px; }
+    .kpi-label { font-size: 0.77rem; font-weight: 500; color: var(--ink-muted); }
+    .kpi-value { font-family: var(--font-display); font-size: 1.44rem; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 18px; }
     .admin-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .admin-card-head h2, .admin-card-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .admin-card-head h2, .admin-card-head h3 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.015em; }
 
-    .table-scroll { overflow-x: auto; }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    .data-table th, .data-table td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    .data-table th {
-      background: var(--bg-soft);
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-soft);
-      white-space: nowrap;
-    }
-    .data-table tr.row-low-stock { background: #fef2f2; }
-    [data-theme="dark"] .data-table tr.row-low-stock { background: rgba(220, 53, 51, 0.14); }
-    .toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    .toolbar-row .input, .toolbar-row .select { width: auto; min-width: 180px; }
+    .data-table tr.row-low-stock { background: var(--brand-soft); }
+    .toolbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar-row .input, .toolbar-row .select { width: auto; min-width: 165px; }
 
-    /* Pure CSS horizontal bar chart */
-    .bar-row { margin-bottom: 12px; }
-    .bar-label-line { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-    .bar-track { height: 10px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; background: var(--brand); transition: width 0.4s ease; }
+    .dash-split { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 18px; }
+    .status-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .status-box { background: var(--bg); padding: 12px; text-align: center; }
 
-    .theme-toggle-btn {
-      border-radius: 999px;
-      padding: 6px 12px;
-    }
+    /* Pure CSS Sales Horizontal Bars */
+    .bar-row { margin-bottom: 13px; }
+    .bar-label-line { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    .bar-track { height: 7px; border-radius: var(--radius-xs); background: var(--bg-muted); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--brand); transition: width 0.3s ease; }
 
-    @media (max-width: 920px) {
+    /* Multi-Image Product Gallery Preview Grid */
+    .gallery-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 10px; }
+    .gallery-tile { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #ffffff; padding: 6px; text-align: center; }
+    .gallery-tile.primary { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-ring); }
+    .gallery-tile img { width: 100%; height: 62px; object-fit: contain; margin-bottom: 5px; }
+    .gallery-tile-actions { display: flex; justify-content: center; gap: 4px; }
+    .gallery-tile-actions button { border: 1px solid var(--border); background: var(--bg-soft); color: var(--ink); font-size: 0.7rem; font-weight: 600; padding: 2px 6px; border-radius: 3px; }
+    .gallery-tile-actions .gt-del { color: var(--brand); }
+
+    .banner-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .banner-card { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--bg); }
+    .tariff-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; margin-bottom: 16px; }
+
+    /* Tablet & Mobile: Turn sidebar into a sleek horizontal scrollable tab rail */
+    @media (max-width: 960px) {
       .admin-shell { grid-template-columns: 1fr; }
-      .admin-sidebar { position: static; height: auto; }
-      .admin-nav { flex-direction: row; flex-wrap: wrap; }
+      .admin-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid #232730; }
+      .admin-brand { padding: 12px 16px; }
+      .admin-nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 6px 12px;
+        gap: 4px;
+      }
+      .admin-nav::-webkit-scrollbar { display: none; }
       .admin-nav-section { display: none; }
-      .admin-nav button { width: auto; }
-      .form-grid-2, .dash-split { grid-template-columns: 1fr !important; }
+      .admin-nav button { width: auto; white-space: nowrap; flex-shrink: 0; padding: 8px 12px; }
+      .admin-nav button.active { box-shadow: inset 0 -2px 0 var(--brand); }
+      .admin-sidebar-foot { padding: 10px 14px; }
+      .dash-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .admin-topbar, .admin-content { padding-left: 14px; padding-right: 14px; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .toolbar-row .input, .toolbar-row .select { width: 100%; }
     }
     @media print {
       :root, [data-theme="dark"] {
-        --bg: #ffffff;
-        --bg-soft: #f7f7f9;
-        --surface: #ffffff;
-        --ink: #111827;
-        --ink-soft: #4b5563;
-        --ink-muted: #6b7280;
-        --border: #d1d5db;
+        --bg: #ffffff; --bg-soft: #f5f5f5; --surface: #ffffff;
+        --ink: #111111; --ink-soft: #444444; --ink-muted: #666666; --border: #cccccc;
       }
       .admin-sidebar, .admin-topbar, .no-print { display: none !important; }
       .admin-shell { display: block; }
@@ -396,12 +511,13 @@
 </head>
 <body class="admin-body">
   <div class="admin-shell">
+    <!-- Left Operations Sidebar -->
     <aside class="admin-sidebar">
       <div class="admin-brand">
-        <div id="admin-logo-slot" class="brand-mark-svg"></div>
+        <span class="rt-logo">RT</span>
         <div>
           <strong>Rana Traders</strong>
-          <small>Store Manager Portal</small>
+          <small>Operations Console</small>
         </div>
       </div>
 
@@ -411,7 +527,7 @@
         <button type="button" data-view="sales">Sales &amp; Analytics</button>
 
         <div class="admin-nav-section">Store Operations</div>
-        <button type="button" data-view="items">Items &amp; Inventory Report</button>
+        <button type="button" data-view="items">Items &amp; Inventory</button>
         <button type="button" data-view="orders">Orders &amp; Dispatch</button>
         <button type="button" data-view="drivers">Delivery Drivers</button>
         <button type="button" data-view="coupons">Discount Coupons</button>
@@ -429,40 +545,850 @@
         <button type="button" data-view="support">FAQs &amp; Inquiries</button>
       </nav>
 
-      <div style="padding:14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px">
-        <a href="/index.html" class="btn btn-outline btn-sm" style="flex:1;background:transparent;color:#e5e7eb;border-color:rgba(255,255,255,0.2)">View Store</a>
+      <div class="admin-sidebar-foot">
+        <a href="/index.html" class="btn btn-outline btn-sm" style="flex:1;background:transparent;color:#d1d5db;border-color:#2e3440">View Store</a>
         <button type="button" class="btn btn-primary btn-sm" id="admin-logout-btn">Logout</button>
       </div>
     </aside>
 
+    <!-- Main Workspace -->
     <div class="admin-main">
       <header class="admin-topbar">
         <div>
-          <h1 id="admin-view-title" style="margin:0;font-size:1.25rem;font-weight:800">Dashboard Summary</h1>
-          <div id="admin-status-line" style="font-size:0.78rem;color:var(--ink-muted)">Rana Traders Operations</div>
+          <h1 id="admin-view-title" style="margin:0;font-size:1.15rem;font-weight:600;letter-spacing:-0.02em">Dashboard Summary</h1>
+          <div id="admin-status-line" style="font-size:0.79rem;color:var(--ink-muted);margin-top:2px">Rana Traders Operations</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px">
-          <button type="button" class="btn btn-outline btn-sm theme-toggle-btn" onclick="RES.toggleTheme()" aria-label="Toggle light and dark theme"></button>
+          <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Switch Light and Dark Mode">
+            <span class="theme-moon">Dark</span>
+            <span class="theme-sun">Light</span>
+          </button>
           <span id="admin-user-pill" class="badge badge-gray">Staff</span>
         </div>
       </header>
 
-      <main class="admin-content" id="admin-content">
-        <div style="padding:40px;text-align:center;color:var(--ink-muted)">Loading store dashboard...</div>
+      <main class="admin-content">
+        <!-- 1. DASHBOARD SUMMARY -->
+        <section class="admin-view" data-view-panel="dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpi-rev" style="color:var(--brand)">Rs. 0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value" id="kpi-orders">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Active Products</div><div class="kpi-value" id="kpi-prods">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Customers</div><div class="kpi-value" id="kpi-custs">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Active Dealers</div><div class="kpi-value" id="kpi-dealers">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Delivery Drivers</div><div class="kpi-value" id="kpi-drivers">0</div></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head"><h3>Order Breakdown by Status</h3></div>
+            <div class="status-boxes" id="dash-status-boxes"></div>
+          </div>
+
+          <div class="dash-split">
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <h3>Recent Orders</h3>
+                <button type="button" class="btn btn-outline btn-sm" data-jump-view="orders">Manage All</button>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Method</th><th>Status</th></tr></thead>
+                  <tbody id="dash-recent-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-head">
+                <h3>Low Stock Alerts (&le; 5 Units)</h3>
+                <button type="button" class="btn btn-soft btn-sm" data-jump-view="items">Restock</button>
+              </div>
+              <div class="table-scroll" id="dash-lowstock-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Code</th><th>Appliance</th><th>Stock</th></tr></thead>
+                  <tbody id="dash-lowstock-tbody"></tbody>
+                </table>
+              </div>
+              <p id="dash-lowstock-ok" class="hidden" style="color:var(--green);font-weight:600;font-size:0.88rem">All appliances have healthy stock levels.</p>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-card-head"><h3>Top Selling Appliances</h3></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Appliance</th><th>Brand</th><th>Unit Price</th><th>Units Sold</th><th>Sales Revenue</th></tr></thead>
+                <tbody id="dash-top-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ITEMS & INVENTORY REPORT -->
+        <section class="admin-view hidden" data-view-panel="items">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Items</div><div class="kpi-value" id="inv-kpi-total">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">In Stock</div><div class="kpi-value" id="inv-kpi-in" style="color:var(--green)">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Low Stock (&le;5)</div><div class="kpi-value" id="inv-kpi-low" style="color:var(--amber)">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Out of Stock</div><div class="kpi-value" id="inv-kpi-out" style="color:var(--brand)">0</div></div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Inventory &amp; Item Report</h2>
+              <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="/api/admin/items/export.csv" class="btn btn-outline btn-sm">Export CSV</a>
+                <button type="button" class="btn btn-outline btn-sm" id="print-items-btn">Print / PDF</button>
+                <button type="button" class="btn btn-primary btn-sm" id="open-add-item-btn">+ Add New Item</button>
+              </div>
+            </div>
+            <div class="toolbar-row no-print">
+              <input type="text" class="input" id="it-q" placeholder="Search name, code, brand..." />
+              <select class="select" id="it-cat"><option value="">All Categories</option></select>
+              <select class="select" id="it-brand"><option value="">All Brands</option></select>
+              <select class="select" id="it-stock">
+                <option value="">All Stock Status</option>
+                <option value="in_stock">In Stock</option>
+                <option value="low_stock">Low Stock (&le;5)</option>
+                <option value="out_of_stock">Out of Stock</option>
+              </select>
+              <button type="button" class="btn btn-dark btn-sm" id="it-filter-btn">Filter</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Appliance</th><th>Photos</th><th>Category</th><th>Brand</th><th>Price</th><th>Stock</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+                <tbody id="items-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. ORDERS & DISPATCH -->
+        <section class="admin-view hidden" data-view-panel="orders">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Customer Orders &amp; Driver Dispatch</h2>
+              <select class="select" id="ord-status-filter" style="width:auto">
+                <option value="">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Out for Delivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Order #</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Driver</th><th>Dispatch</th></tr></thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DELIVERY DRIVERS -->
+        <section class="admin-view hidden" data-view-panel="drivers">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Delivery Drivers &amp; Fleet</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-driver-btn">+ Add Driver</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Phone</th><th>CNIC</th><th>Vehicle</th><th>City</th><th>Status</th><th>Active Order</th><th>Actions</th></tr></thead>
+                <tbody id="drivers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. USER MANAGEMENT -->
+        <section class="admin-view hidden" data-view-panel="users">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Registered Users &amp; Roles</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input type="text" class="input" id="usr-q" placeholder="Search name, email, phone..." style="width:210px" />
+                <button type="button" class="btn btn-dark btn-sm" id="usr-search-btn">Search</button>
+                <button type="button" class="btn btn-primary btn-sm" id="open-add-user-btn">+ Add User</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Role</th><th>Points</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DEALERS -->
+        <section class="admin-view hidden" data-view-panel="dealers">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Authorized Dealers &amp; Suppliers</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-dealer-btn">+ Add Dealer</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Dealer Name</th><th>Company</th><th>Contact</th><th>City</th><th>Linked Brands</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="dealers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. SALES & ANALYTICS -->
+        <section class="admin-view hidden" data-view-panel="sales">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2 id="sales-heading">Sales Performance Report</h2>
+              <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+                <select class="select" id="sales-period-sel" style="width:auto">
+                  <option value="all">All Time</option>
+                  <option value="daily">Today (Daily)</option>
+                  <option value="weekly">Last 7 Days (Weekly)</option>
+                  <option value="monthly">Last 30 Days (Monthly)</option>
+                  <option value="yearly">Last 12 Months (Yearly)</option>
+                </select>
+                <button type="button" class="btn btn-dark btn-sm" id="print-sales-btn">Export PDF / Print</button>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-label">Filtered Revenue</div><div class="kpi-value" id="sales-kpi-rev" style="color:var(--brand)">Rs. 0</div></div>
+              <div class="kpi-card"><div class="kpi-label">Total Units Sold</div><div class="kpi-value" id="sales-kpi-units">0</div></div>
+            </div>
+            <h3 style="margin:0 0 12px;font-size:0.95rem">Revenue Breakdown by Category</h3>
+            <div id="sales-bars-wrap"></div>
+            <p id="sales-bars-empty" class="hidden" style="color:var(--ink-muted)">No sales recorded for this period yet.</p>
+
+            <h3 style="margin:22px 0 12px;font-size:0.95rem">Product Sales Table</h3>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Appliance</th><th>Brand</th><th>Category</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+                <tbody id="sales-prods-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. COUPONS -->
+        <section class="admin-view hidden" data-view-panel="coupons">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Discount Coupons</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-coupon-btn">+ Create Coupon</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Expiry</th><th>Usage</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="coupons-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. CATEGORIES & BRANDS -->
+        <section class="admin-view hidden" data-view-panel="catalog">
+          <div class="form-grid-2" style="gap:18px">
+            <div class="admin-card">
+              <div class="admin-card-head"><h3>Product Categories</h3><button type="button" class="btn btn-primary btn-sm" id="open-add-cat-btn">+ Add Category</button></div>
+              <div class="table-scroll"><table class="data-table"><thead><tr><th>Category</th><th>Items</th><th>Action</th></tr></thead><tbody id="cats-tbody"></tbody></table></div>
+            </div>
+            <div class="admin-card">
+              <div class="admin-card-head"><h3>Authorized Brands</h3><button type="button" class="btn btn-primary btn-sm" id="open-add-brand-btn">+ Add Brand</button></div>
+              <div class="table-scroll"><table class="data-table"><thead><tr><th>Brand</th><th>Items</th><th>Action</th></tr></thead><tbody id="brands-tbody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. BANNERS -->
+        <section class="admin-view hidden" data-view-panel="banners">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Homepage Promotional Banners</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-banner-btn">+ Upload Banner</button>
+            </div>
+            <div class="banner-cards-grid" id="banners-grid"></div>
+          </div>
+        </section>
+
+        <!-- 11. WAPDA TARIFF RATE -->
+        <section class="admin-view hidden" data-view-panel="tariff">
+          <div class="admin-card" style="max-width:500px">
+            <h2 style="margin:0 0 6px;font-size:1.05rem">WAPDA Electricity Tariff Rate</h2>
+            <p style="margin:0 0 16px;font-size:0.86rem;color:var(--ink-soft)">Updates here immediately apply to the Monthly Bill Estimator on all appliance pages.</p>
+            <div class="tariff-box">
+              <div style="font-size:0.78rem;font-weight:500;color:var(--ink-muted)">Current Active Rate</div>
+              <div id="tariff-current-val" class="num" style="font-family:var(--font-display);font-size:1.72rem;font-weight:700;color:var(--brand);margin-top:4px">Rs. 48.50 / kWh</div>
+              <div id="tariff-current-meta" style="font-size:0.79rem;color:var(--ink-muted);margin-top:4px"></div>
+            </div>
+            <form id="tariff-form">
+              <div class="form-group"><label for="new-tariff-val">New Per-Unit Rate (PKR)</label><input type="number" step="0.01" min="1" class="input num" id="new-tariff-val" required /></div>
+              <button type="submit" class="btn btn-primary">Save &amp; Apply Immediately</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 12. REVIEWS -->
+        <section class="admin-view hidden" data-view-panel="reviews">
+          <div class="admin-card">
+            <div class="admin-card-head"><h2>Customer Reviews Moderation</h2></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Comment</th><th>Date</th><th>Action</th></tr></thead>
+                <tbody id="reviews-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. NOTIFICATIONS -->
+        <section class="admin-view hidden" data-view-panel="notifications">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Sent Notifications History</h2>
+              <select class="select" id="notif-channel-filter" style="width:auto">
+                <option value="">All Channels</option>
+                <option value="Email">Email</option>
+                <option value="SMS">SMS</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Type</th><th>Channel</th><th>Recipient</th><th>Message</th><th>Status</th></tr></thead>
+                <tbody id="notifs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. SUPPORT (FAQs & Inquiries) -->
+        <section class="admin-view hidden" data-view-panel="support">
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>Manage FAQs</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-faq-btn">+ Add FAQ</button>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Topic</th><th>Question</th><th>Answer</th><th>Actions</th></tr></thead>
+                <tbody id="faqs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="admin-card">
+            <div class="admin-card-head"><h2>Customer Contact Inquiries</h2></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>From</th><th>Subject</th><th>Message</th></tr></thead>
+                <tbody id="inquiries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 
-  <!-- Reusable Add/Edit Modal -->
-  <div class="modal-backdrop" id="admin-modal">
-    <div class="modal-box" style="max-width:600px">
+  <!-- ================= ADMIN MODALS (Pure HTML Forms — edit fields easily) ================= -->
+
+  <!-- Add / Edit Appliance Modal WITH Multi-Picture Product Gallery Manager -->
+  <div class="modal-backdrop" id="modal-item">
+    <div class="modal-box" style="max-width:620px">
       <div class="modal-header">
-        <h3 id="admin-modal-title">Edit Record</h3>
-        <button type="button" class="modal-close" onclick="closeAdminModal()">&times;</button>
+        <h3 id="modal-item-title">Add New Appliance</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-item">&times;</button>
       </div>
-      <div class="modal-body" id="admin-modal-body"></div>
+      <div class="modal-body">
+        <form id="admin-item-form">
+          <div class="form-group"><label for="f-item-name">Appliance Name</label><input type="text" class="input" id="f-item-name" required /></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="f-item-cat">Category</label><select class="select" id="f-item-cat" required></select></div>
+            <div class="form-group"><label for="f-item-brand">Brand</label><select class="select" id="f-item-brand" required></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="f-item-dealer">Dealer / Supplier</label><select class="select" id="f-item-dealer"></select></div>
+            <div class="form-group"><label for="f-item-cap">Capacity / Size</label><input type="text" class="input" id="f-item-cap" placeholder="e.g. 1.5 Ton, 16 Cu.Ft" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="f-item-price">Selling Price (PKR)</label><input type="number" class="input" id="f-item-price" required min="1" /></div>
+            <div class="form-group"><label for="f-item-orig">Original / MRP Price (Optional)</label><input type="number" class="input" id="f-item-orig" min="0" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="f-item-stock">Stock Quantity</label><input type="number" class="input" id="f-item-stock" required min="0" value="10" /></div>
+            <div class="form-group"><label for="f-item-watt">Wattage (for Bill Estimator)</label><input type="number" class="input" id="f-item-watt" placeholder="e.g. 1250" /></div>
+          </div>
+          <div class="form-group">
+            <label for="f-item-room">Recommended Room / Family Size</label>
+            <select class="select" id="f-item-room">
+              <option value="Small">Small</option>
+              <option value="Medium">Medium</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+
+          <!-- Multiple Product Pictures Uploader -->
+          <div class="form-group" style="padding:13px;background:var(--bg);border:1px solid var(--border);border-radius:5px">
+            <label for="f-item-files">Product Pictures (Select one or multiple images at once)</label>
+            <input type="file" class="input" id="f-item-files" accept="image/png,image/jpeg,image/webp" multiple />
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+              <select class="select" id="f-item-preset" style="flex:1;min-width:190px">
+                <option value="/images/prod-ac-white.png">Inverter AC (Matte White)</option>
+                <option value="/images/prod-ac-silver.png">Inverter AC (Pearl Silver)</option>
+                <option value="/images/prod-fridge-glass.png">Refrigerator (Obsidian Glass)</option>
+                <option value="/images/prod-fridge-silver.png">Refrigerator (Side-by-Side Silver)</option>
+                <option value="/images/prod-tv.png">4K QLED Smart LED TV</option>
+                <option value="/images/prod-washer-front.png">Front-Load Washing Machine</option>
+                <option value="/images/prod-washer-top.png">Top-Load Washing Machine</option>
+                <option value="/images/prod-microwave.png">Digital Microwave Oven</option>
+                <option value="/images/prod-geyser.png">Instant Electric Water Geyser</option>
+                <option value="/images/prod-small.png">Digital Air Fryer / Small Appliance</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="add-preset-img-btn">+ Add Photo</button>
+            </div>
+            <div class="gallery-preview-grid" id="item-gallery-preview"></div>
+          </div>
+
+          <div class="form-group"><label for="f-item-desc">Description</label><textarea class="textarea" id="f-item-desc"></textarea></div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="f-item-feat" /> Feature on Homepage</label></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-item">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="save-item-btn">Save Appliance</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
+
+  <!-- Assign Driver Modal -->
+  <div class="modal-backdrop" id="modal-assign-driver">
+    <div class="modal-box" style="max-width:440px">
+      <div class="modal-header"><h3 id="modal-assign-title">Assign Delivery Driver</h3><button type="button" class="modal-close" data-close-modal="modal-assign-driver">&times;</button></div>
+      <div class="modal-body">
+        <form id="assign-driver-form">
+          <div class="form-group"><label for="assign-driver-sel">Select Available Driver</label><select class="select" id="assign-driver-sel" required></select></div>
+          <p style="font-size:0.84rem;color:var(--ink-muted)">Assigning a driver updates the order to <strong>Out for Delivery</strong>.</p>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-assign-driver">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Assign &amp; Dispatch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Driver Modal -->
+  <div class="modal-backdrop" id="modal-driver">
+    <div class="modal-box">
+      <div class="modal-header"><h3 id="modal-driver-title">Add Delivery Driver</h3><button type="button" class="modal-close" data-close-modal="modal-driver">&times;</button></div>
+      <div class="modal-body">
+        <form id="driver-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dr-name">Full Name</label><input class="input" id="dr-name" required /></div>
+            <div class="form-group"><label for="dr-phone">Phone</label><input class="input" id="dr-phone" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dr-cnic">CNIC</label><input class="input" id="dr-cnic" required placeholder="38102-XXXXXXX-X" /></div>
+            <div class="form-group"><label for="dr-veh">Vehicle Number</label><input class="input" id="dr-veh" required placeholder="ICT-1234" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dr-city">City</label><input class="input" id="dr-city" required /></div>
+            <div class="form-group"><label for="dr-status">Availability Status</label><select class="select" id="dr-status"><option value="Available">Available</option><option value="On Delivery">On Delivery</option><option value="Off Duty">Off Duty</option></select></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-driver">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Driver</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit User Modal -->
+  <div class="modal-backdrop" id="modal-user">
+    <div class="modal-box">
+      <div class="modal-header"><h3 id="modal-user-title">Add User</h3><button type="button" class="modal-close" data-close-modal="modal-user">&times;</button></div>
+      <div class="modal-body">
+        <form id="admin-user-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label for="u-name">Full Name</label><input class="input" id="u-name" required /></div>
+            <div class="form-group"><label for="u-user">Username</label><input class="input" id="u-user" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="u-email">Email</label><input type="email" class="input" id="u-email" required /></div>
+            <div class="form-group"><label for="u-phone">Phone</label><input class="input" id="u-phone" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="u-role">Role</label><select class="select" id="u-role"><option value="Customer">Customer</option><option value="Admin">Admin</option></select></div>
+            <div class="form-group" id="u-pw-wrap"><label for="u-pw">Password</label><input type="password" class="input" id="u-pw" minlength="6" /></div>
+            <div class="form-group hidden" id="u-addr-wrap"><label for="u-addr">Address</label><input class="input" id="u-addr" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-user">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Dealer Modal -->
+  <div class="modal-backdrop" id="modal-dealer">
+    <div class="modal-box">
+      <div class="modal-header"><h3 id="modal-dealer-title">Add Dealer</h3><button type="button" class="modal-close" data-close-modal="modal-dealer">&times;</button></div>
+      <div class="modal-body">
+        <form id="dealer-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dl-name">Dealer Name</label><input class="input" id="dl-name" required /></div>
+            <div class="form-group"><label for="dl-comp">Company Name</label><input class="input" id="dl-comp" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dl-phone">Phone</label><input class="input" id="dl-phone" required /></div>
+            <div class="form-group"><label for="dl-email">Email</label><input type="email" class="input" id="dl-email" required /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="dl-city">City</label><input class="input" id="dl-city" required /></div>
+            <div class="form-group"><label for="dl-addr">Address</label><input class="input" id="dl-addr" required /></div>
+          </div>
+          <div class="form-group"><label>Linked Brands</label><div id="dealer-brands-box" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-dealer">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Dealer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Coupon Modal -->
+  <div class="modal-backdrop" id="modal-coupon">
+    <div class="modal-box">
+      <div class="modal-header"><h3 id="modal-coupon-title">Create Coupon</h3><button type="button" class="modal-close" data-close-modal="modal-coupon">&times;</button></div>
+      <div class="modal-body">
+        <form id="coupon-form">
+          <div class="form-grid-2">
+            <div class="form-group"><label for="cp-code">Coupon Code</label><input class="input mono" id="cp-code" required placeholder="e.g. EID20" /></div>
+            <div class="form-group"><label for="cp-pct">Discount (%)</label><input type="number" class="input" id="cp-pct" required min="1" max="80" value="10" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="cp-min">Min Order Amount (PKR)</label><input type="number" class="input" id="cp-min" min="0" value="10000" /></div>
+            <div class="form-group"><label for="cp-lim">Usage Limit</label><input type="number" class="input" id="cp-lim" required min="1" value="100" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="cp-exp">Expiry Date</label><input type="date" class="input" id="cp-exp" required value="2027-12-31" /></div>
+            <div class="form-group"><label for="cp-st">Status</label><select class="select" id="cp-st"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="btn btn-outline btn-sm" data-close-modal="modal-coupon">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Coupon</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-backdrop" id="modal-cat">
+    <div class="modal-box" style="max-width:420px">
+      <div class="modal-header"><h3>Add Product Category</h3><button type="button" class="modal-close" data-close-modal="modal-cat">&times;</button></div>
+      <div class="modal-body">
+        <form id="cat-add-form">
+          <div class="form-group"><label for="nc-name">Category Name</label><input class="input" id="nc-name" required placeholder="e.g. Water Dispensers" /></div>
+          <div class="form-group"><label for="nc-desc">Short Description</label><input class="input" id="nc-desc" /></div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Category</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Brand Modal -->
+  <div class="modal-backdrop" id="modal-brand">
+    <div class="modal-box" style="max-width:420px">
+      <div class="modal-header"><h3>Add Authorized Brand</h3><button type="button" class="modal-close" data-close-modal="modal-brand">&times;</button></div>
+      <div class="modal-body">
+        <form id="br-add-form">
+          <div class="form-group"><label for="nb-name">Brand Name</label><input class="input" id="nb-name" required placeholder="e.g. PEL" /></div>
+          <div class="form-group"><label for="nb-desc">Description</label><input class="input" id="nb-desc" /></div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Brand</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Banner Modal -->
+  <div class="modal-backdrop" id="modal-banner">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Add Homepage Banner</h3><button type="button" class="modal-close" data-close-modal="modal-banner">&times;</button></div>
+      <div class="modal-body">
+        <form id="banner-form">
+          <div class="form-group"><label for="bn-title">Headline Title</label><input class="input" id="bn-title" required /></div>
+          <div class="form-group"><label for="bn-sub">Subtitle</label><input class="input" id="bn-sub" /></div>
+          <div class="form-grid-2">
+            <div class="form-group"><label for="bn-badge">Badge Label</label><input class="input" id="bn-badge" value="Showroom Offer" /></div>
+            <div class="form-group"><label for="bn-link">Button Link</label><input class="input" id="bn-link" value="/catalog.html" /></div>
+          </div>
+          <div class="form-group"><label for="bn-preset">Preset Banner Photo</label>
+            <select class="select" id="bn-preset">
+              <option value="/images/hero-ac.png">Living Room Inverter AC Hero</option>
+              <option value="/images/hero-kitchen.png">Modern Kitchen &amp; Fridge Hero</option>
+              <option value="/images/hero-tv.png">4K QLED TV Lounge Hero</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="bn-file">Or Upload Custom Banner (JPG/PNG, max 5MB)</label><input type="file" class="input" id="bn-file" accept="image/png,image/jpeg,image/webp" /></div>
+          <button type="submit" class="btn btn-primary btn-sm">Publish Banner</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit FAQ Modal -->
+  <div class="modal-backdrop" id="modal-faq">
+    <div class="modal-box">
+      <div class="modal-header"><h3 id="modal-faq-title">Add FAQ Entry</h3><button type="button" class="modal-close" data-close-modal="modal-faq">&times;</button></div>
+      <div class="modal-body">
+        <form id="faq-form">
+          <div class="form-group"><label for="fq-topic">Topic</label><input class="input" id="fq-topic" required value="Orders &amp; Delivery" /></div>
+          <div class="form-group"><label for="fq-q">Question</label><input class="input" id="fq-q" required /></div>
+          <div class="form-group"><label for="fq-a">Answer</label><textarea class="textarea" id="fq-a" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm">Save FAQ</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack & Confirmation Modal -->
+  <div id="rt-toast-stack" class="toast-stack"></div>
+  <div class="modal-backdrop" id="rt-confirm-modal">
+    <div class="modal-box" style="max-width:410px">
+      <div class="modal-header">
+        <h3 id="rt-confirm-title">Please Confirm</h3>
+        <button type="button" class="modal-close" id="rt-confirm-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="rt-confirm-msg" style="margin:0 0 20px;font-size:0.9rem;color:var(--ink-soft)"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn btn-outline btn-sm" id="rt-confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rt-confirm-ok">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HTML ROW TEMPLATES (Cloned by admin.js) ================= -->
+  <template id="tpl-status-box">
+    <div class="status-box">
+      <div><span class="badge sb-badge"></span></div>
+      <div class="sb-count num" style="font-family:var(--font-display);font-size:1.25rem;font-weight:700;margin-top:6px"></div>
+    </div>
+  </template>
+
+  <template id="tpl-dash-recent-row">
+    <tr><td><strong class="r-num mono"></strong></td><td class="r-cust"></td><td class="r-total num"></td><td class="r-method"></td><td><span class="badge r-status"></span></td></tr>
+  </template>
+
+  <template id="tpl-dash-low-row">
+    <tr class="row-low-stock"><td class="l-code mono"></td><td><strong class="l-name"></strong></td><td><strong class="l-stock num" style="color:var(--brand)"></strong></td></tr>
+  </template>
+
+  <template id="tpl-dash-top-row">
+    <tr><td><strong class="t-name"></strong></td><td class="t-brand"></td><td class="t-price num"></td><td><strong class="t-sold num"></strong></td><td><strong class="t-rev num"></strong></td></tr>
+  </template>
+
+  <template id="tpl-item-row">
+    <tr>
+      <td><code class="ir-code mono"></code></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px">
+          <img class="ir-img" src="" alt="" style="width:36px;height:36px;object-fit:contain;border:1px solid var(--border);border-radius:3px;background:#fff;flex-shrink:0" />
+          <div><strong class="ir-name"></strong><div class="ir-cap" style="font-size:0.75rem;color:var(--ink-muted)"></div></div>
+        </div>
+      </td>
+      <td><span class="badge badge-gray ir-photos"></span></td>
+      <td class="ir-cat"></td>
+      <td class="ir-brand"></td>
+      <td><strong class="ir-price num"></strong></td>
+      <td><strong class="ir-stock num"></strong></td>
+      <td><span class="badge ir-status"></span></td>
+      <td class="no-print" style="white-space:nowrap">
+        <button type="button" class="btn btn-outline btn-sm ir-edit-btn">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm ir-del-btn">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-gallery-tile">
+    <div class="gallery-tile">
+      <img class="gt-img" src="" alt="Product picture" />
+      <div class="gallery-tile-actions">
+        <button type="button" class="gt-main">Main</button>
+        <button type="button" class="gt-del">&times;</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-order-row">
+    <tr>
+      <td><strong class="or-num mono"></strong></td>
+      <td><div class="or-cust"></div><small class="or-city" style="color:var(--ink-muted)"></small></td>
+      <td class="or-date num"></td>
+      <td><strong class="or-total num"></strong></td>
+      <td><div class="or-method"></div><span class="badge or-pstatus"></span></td>
+      <td>
+        <select class="select or-status-sel" style="padding:5px 8px;font-size:0.8rem">
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Out for Delivery">Out for Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </td>
+      <td><span class="or-driver"></span></td>
+      <td><button type="button" class="btn btn-outline btn-sm or-assign-btn">Assign Driver</button></td>
+    </tr>
+  </template>
+
+  <template id="tpl-driver-row">
+    <tr>
+      <td><strong class="dr-r-name"></strong></td>
+      <td class="dr-r-phone num"></td>
+      <td class="dr-r-cnic mono"></td>
+      <td><code class="dr-r-veh mono"></code></td>
+      <td class="dr-r-city"></td>
+      <td><span class="badge dr-r-status"></span></td>
+      <td><strong class="dr-r-order mono"></strong></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-primary btn-sm dr-r-confirm hidden">Confirm Delivered</button>
+        <button type="button" class="btn btn-outline btn-sm dr-r-edit">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm dr-r-del">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-user-row">
+    <tr>
+      <td><strong class="ur-name"></strong></td>
+      <td class="ur-user mono"></td>
+      <td class="ur-email"></td>
+      <td class="ur-phone num"></td>
+      <td><span class="badge ur-role"></span></td>
+      <td class="ur-pts num"></td>
+      <td><span class="badge ur-status"></span></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-outline btn-sm ur-edit">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm ur-block"></button>
+        <button type="button" class="btn btn-ghost btn-sm ur-del" style="color:var(--brand)">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-dealer-row">
+    <tr>
+      <td><strong class="dlr-name"></strong></td>
+      <td class="dlr-comp"></td>
+      <td><div class="dlr-phone num"></div><small class="dlr-email" style="color:var(--ink-muted)"></small></td>
+      <td class="dlr-city"></td>
+      <td class="dlr-brands"></td>
+      <td><span class="badge dlr-status"></span></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-outline btn-sm dlr-edit">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm dlr-toggle"></button>
+        <button type="button" class="btn btn-ghost btn-sm dlr-del" style="color:var(--brand)">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-dealer-brand-cb">
+    <label style="display:inline-flex;align-items:center;gap:5px;font-weight:500">
+      <input type="checkbox" class="dl-brand-cb" /> <span class="dl-brand-label"></span>
+    </label>
+  </template>
+
+  <template id="tpl-sales-bar">
+    <div class="bar-row">
+      <div class="bar-label-line"><span class="sb-name"></span><span class="sb-rev num"></span></div>
+      <div class="bar-track"><div class="bar-fill"></div></div>
+    </div>
+  </template>
+
+  <template id="tpl-sales-prod-row">
+    <tr><td><code class="sp-code mono"></code></td><td><strong class="sp-name"></strong></td><td class="sp-brand"></td><td class="sp-cat"></td><td><strong class="sp-units num"></strong></td><td><strong class="sp-rev num"></strong></td></tr>
+  </template>
+
+  <template id="tpl-coupon-row">
+    <tr>
+      <td><strong class="cp-r-code mono"></strong></td>
+      <td class="cp-r-pct num"></td>
+      <td class="cp-r-min num"></td>
+      <td class="cp-r-exp num"></td>
+      <td class="cp-r-use num"></td>
+      <td><span class="badge cp-r-status"></span></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-outline btn-sm cp-r-edit">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm cp-r-del">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-simple-cat-row">
+    <tr><td><strong class="sc-name"></strong></td><td class="sc-count num"></td><td><button type="button" class="btn btn-soft btn-sm sc-del">Delete</button></td></tr>
+  </template>
+
+  <template id="tpl-banner-card">
+    <div class="banner-card">
+      <img class="bc-img" src="" alt="" style="width:100%;height:134px;object-fit:cover" />
+      <div style="padding:14px">
+        <div class="bc-badge" style="font-size:0.75rem;font-weight:600;color:var(--brand);margin-bottom:2px"></div>
+        <strong class="bc-title"></strong>
+        <p class="bc-sub" style="font-size:0.83rem;color:var(--ink-muted);margin:4px 0 12px"></p>
+        <button type="button" class="btn btn-soft btn-sm bc-del">Delete Banner</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-review-row">
+    <tr>
+      <td><strong class="rv-item"></strong></td>
+      <td><span class="rv-name"></span> <span class="badge badge-green rv-ver hidden">Verified</span></td>
+      <td><span class="stars rv-stars"></span></td>
+      <td class="rv-comment" style="max-width:320px"></td>
+      <td class="rv-date num"></td>
+      <td><button type="button" class="btn btn-soft btn-sm rv-del">Delete</button></td>
+    </tr>
+  </template>
+
+  <template id="tpl-notif-row">
+    <tr>
+      <td class="nf-r-date num" style="white-space:nowrap"></td>
+      <td><strong class="nf-r-type"></strong></td>
+      <td><span class="badge badge-blue nf-r-chan"></span></td>
+      <td><div class="nf-r-name"></div><small class="nf-r-email" style="color:var(--ink-muted)"></small></td>
+      <td class="nf-r-msg" style="max-width:320px"></td>
+      <td><span class="badge nf-r-status"></span></td>
+    </tr>
+  </template>
+
+  <template id="tpl-faq-row">
+    <tr>
+      <td><span class="badge badge-gray fq-r-topic"></span></td>
+      <td><strong class="fq-r-q"></strong></td>
+      <td class="fq-r-a" style="max-width:320px"></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-outline btn-sm fq-r-edit">Edit</button>
+        <button type="button" class="btn btn-soft btn-sm fq-r-del">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-inq-row">
+    <tr>
+      <td class="iq-date num"></td>
+      <td><strong class="iq-name"></strong><div class="iq-email" style="font-size:0.78rem;color:var(--ink-muted)"></div></td>
+      <td class="iq-sub"></td>
+      <td class="iq-msg"></td>
+    </tr>
+  </template>
 
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>

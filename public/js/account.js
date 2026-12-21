@@ -1,91 +1,106 @@
 /*
- * Customer account page: profile settings, order history & live tracking,
- * wishlist, loyalty points, price drop alerts, inbox, and password updates.
+ * Customer Account, Guest Wishlist & Order Tracking Script (Pure JavaScript, Zero HTML)
+ * Guests can view their saved Wishlist and track orders by Order # without signing in.
+ * Signed-in members access Profile, Orders, Wishlist, Loyalty Points, Alerts, Inbox & Password.
  */
 
 const ORDER_STAGES = ["Pending", "Processing", "Shipped", "Out for Delivery", "Delivered"];
-let activeTab = "profile";
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", async function () {
   await initStoreLayout();
 
+  document.getElementById("modal-print-btn").addEventListener("click", function () { window.print(); });
+  document.getElementById("modal-close-invoice-btn").addEventListener("click", function () {
+    document.getElementById("invoice-modal").classList.remove("open");
+  });
+
   if (!RES.user) {
-    window.location.href = "/auth.html?next=/account.html";
+    await setupGuestHub();
     return;
   }
 
-  document.getElementById("account-greeting").textContent = `Welcome, ${RES.user.full_name}`;
+  setupMemberDashboard();
+});
 
-  document.getElementById("logout-btn").addEventListener("click", async () => {
+// ==================== GUEST HUB (Wishlist + Track Order) ====================
+// Displays Guest Wishlist + Order Number tracker when the visitor is not signed in
+async function setupGuestHub() {
+  document.getElementById("account-greeting").textContent = "My Wishlist & Order Tracker";
+  document.getElementById("account-crumb").textContent = "Wishlist & Tracking";
+  document.getElementById("guest-signin-btn").classList.remove("hidden");
+  document.getElementById("guest-hub").classList.remove("hidden");
+
+  await renderGuestWishlist();
+
+  document.getElementById("guest-track-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const orderNum = document.getElementById("gt-order-num").value.trim();
+    const phone = document.getElementById("gt-phone").value.trim();
+    const wrap = document.getElementById("guest-track-result");
+    wrap.replaceChildren();
+
+    try {
+      const res = await RES.api(
+        "/api/orders/track?order_number=" + encodeURIComponent(orderNum) + "&phone=" + encodeURIComponent(phone)
+      );
+      wrap.appendChild(buildOrderCard(res.order, true));
+    } catch (err) {
+      RES.toast(err.message, "error");
+    }
+  });
+}
+
+async function renderGuestWishlist() {
+  const listWrap = document.getElementById("guest-wishlist-list");
+  const empty = document.getElementById("guest-wishlist-empty");
+  const title = document.getElementById("guest-wish-title");
+  listWrap.replaceChildren();
+
+  const ids = RES.getGuestWishlist();
+  title.textContent = "Saved Wishlist (" + ids.length + ")";
+  if (!ids.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+
+  try {
+    const res = await RES.api("/api/products/by-ids", { method: "POST", body: { ids: ids } });
+    const items = res.products || [];
+    if (!items.length) {
+      empty.classList.remove("hidden");
+      return;
+    }
+
+    empty.classList.add("hidden");
+    items.forEach(function (item) {
+      listWrap.appendChild(buildWishlistRow(item, true));
+    });
+  } catch (err) {
+    RES.toast(err.message, "error");
+  }
+}
+
+// ==================== MEMBER DASHBOARD ====================
+// Displays the full 7-tab Member Dashboard when signed in
+function setupMemberDashboard() {
+  document.getElementById("account-greeting").textContent = "Welcome, " + RES.user.full_name;
+  document.getElementById("logout-btn").classList.remove("hidden");
+  document.getElementById("member-dashboard").classList.remove("hidden");
+
+  document.getElementById("logout-btn").addEventListener("click", async function () {
     await RES.api("/api/auth/logout", { method: "POST" });
     RES.setToken("");
     RES.toast("Logged out safely.", "info");
-    setTimeout(() => (window.location.href = "/auth.html"), 350);
+    setTimeout(function () { window.location.href = "/auth.html"; }, 350);
   });
 
-  document.querySelectorAll("#account-sidebar button").forEach((btn) => {
-    btn.addEventListener("click", () => switchAccountTab(btn.dataset.tab));
+  document.querySelectorAll("#account-sidebar button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchAccountTab(btn.getAttribute("data-tab"));
+    });
   });
 
-  // Support direct hash navigation like /account.html#orders or #wishlist
-  const hashTab = window.location.hash.replace("#", "");
-  const validTabs = ["profile", "orders", "wishlist", "loyalty", "alerts", "notifications", "password"];
-  switchAccountTab(validTabs.includes(hashTab) ? hashTab : "profile");
-});
-
-async function switchAccountTab(tab) {
-  activeTab = tab;
-  window.location.hash = tab;
-  document.querySelectorAll("#account-sidebar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-
-  const panel = document.getElementById("account-panel");
-  panel.innerHTML = `<div style="padding:36px;text-align:center;color:var(--ink-muted)">Loading...</div>`;
-
-  if (tab === "profile") renderProfileTab(panel);
-  else if (tab === "orders") await renderOrdersTab(panel);
-  else if (tab === "wishlist") await renderWishlistTab(panel);
-  else if (tab === "loyalty") await renderLoyaltyTab(panel);
-  else if (tab === "alerts") await renderAlertsTab(panel);
-  else if (tab === "notifications") await renderNotificationsTab(panel);
-  else if (tab === "password") renderPasswordTab(panel);
-}
-
-function renderProfileTab(panel) {
-  const u = RES.user;
-  panel.innerHTML = `
-    <div class="panel-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
-        <div>
-          <h2 style="margin:0">Personal Profile</h2>
-          <div style="font-size:0.84rem;color:var(--ink-muted)">Username: @${RES.escapeHtml(u.username)} • Email: ${RES.escapeHtml(u.email)}</div>
-        </div>
-        <div style="background:var(--brand-soft);color:var(--brand);padding:10px 16px;border-radius:10px;text-align:right">
-          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase">Loyalty Balance</div>
-          <div style="font-size:1.3rem;font-weight:800">${u.loyalty_points} pts <small style="font-size:0.76rem">(${RES.formatPKR(u.loyalty_points * 10)})</small></div>
-        </div>
-      </div>
-
-      <form id="profile-update-form">
-        <div class="form-grid-2">
-          <div class="form-group">
-            <label for="pf-name">Full Name</label>
-            <input type="text" class="input" id="pf-name" required value="${RES.escapeHtml(u.full_name)}" />
-          </div>
-          <div class="form-group">
-            <label for="pf-phone">Phone Number</label>
-            <input type="text" class="input" id="pf-phone" required value="${RES.escapeHtml(u.phone)}" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="pf-address">Default Delivery Address</label>
-          <input type="text" class="input" id="pf-address" required value="${RES.escapeHtml(u.address)}" />
-        </div>
-        <button type="submit" class="btn btn-primary">Save Profile Changes</button>
-      </form>
-    </div>
-  `;
-
-  document.getElementById("profile-update-form").addEventListener("submit", async (e) => {
+  document.getElementById("profile-update-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     try {
       const res = await RES.api("/api/auth/profile", {
@@ -96,335 +111,16 @@ function renderProfileTab(panel) {
           address: document.getElementById("pf-address").value.trim(),
         },
       });
-      RES.user = res.user;
-      document.getElementById("account-greeting").textContent = `Welcome, ${RES.user.full_name}`;
+      RES.user = Object.assign(RES.user, res.user);
+      document.getElementById("account-greeting").textContent = "Welcome, " + RES.user.full_name;
       window.updateHeaderBadges();
       RES.toast(res.message, "success");
     } catch (err) {
       RES.toast(err.message, "error");
     }
   });
-}
 
-async function renderOrdersTab(panel) {
-  const res = await RES.api("/api/orders");
-  const orders = res.orders || [];
-  if (!orders.length) {
-    panel.innerHTML = `<div class="empty-state"><h3>No Orders Yet</h3><p>When you place an order, you can track delivery progress and download invoices here.</p><a href="/catalog.html" class="btn btn-primary btn-sm" style="margin-top:12px">Start Shopping</a></div>`;
-    return;
-  }
-
-  panel.innerHTML = orders
-    .map((o) => {
-      const isCancelled = o.status === "Cancelled";
-      const stageIdx = ORDER_STAGES.indexOf(o.status);
-
-      const timelineHtml = isCancelled
-        ? `<div class="badge badge-red" style="margin:10px 0">Order Cancelled${o.cancel_reason ? ` — ${RES.escapeHtml(o.cancel_reason)}` : ""}</div>`
-        : `<div class="timeline">
-            ${ORDER_STAGES.map((st, idx) => {
-              const cls = idx < stageIdx ? "done" : idx === stageIdx ? "current" : "";
-              return `<div class="timeline-step ${cls}"><div class="timeline-dot">${idx <= stageIdx ? "✓" : idx + 1}</div><span>${st}</span></div>`;
-            }).join("")}
-          </div>`;
-
-      return `
-        <div class="panel-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-            <div>
-              <strong style="font-size:1.05rem">${RES.escapeHtml(o.order_number)}</strong>
-              <span style="margin-left:8px">${RES.statusBadge(o.status)}</span>
-              <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:3px">
-                Placed: ${RES.escapeHtml(o.created_at)} • Payment: <strong>${RES.escapeHtml(o.payment_method || "COD")}</strong> (${RES.escapeHtml(o.payment_status || "Pending")})
-              </div>
-            </div>
-            <div style="text-align:right">
-              <div style="font-size:1.15rem;font-weight:800">${RES.formatPKR(o.total_amount)}</div>
-              <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap">
-                <button type="button" class="btn btn-outline btn-sm" onclick="openOrderInvoice(${o.order_id})">Invoice / Payment Details</button>
-                ${o.status === "Pending" ? `<button type="button" class="btn btn-soft btn-sm" onclick="cancelCustomerOrder(${o.order_id})">Cancel Order</button>` : ""}
-              </div>
-            </div>
-          </div>
-
-          ${timelineHtml}
-
-          ${
-            o.driver_name
-              ? `<div style="padding:10px 14px;background:var(--blue-soft);color:var(--blue);border-radius:8px;font-size:0.84rem;margin-bottom:12px">
-                  <strong>Delivery Driver Assigned:</strong> ${RES.escapeHtml(o.driver_name)} (${RES.escapeHtml(o.driver_phone)}) • Vehicle: ${RES.escapeHtml(o.driver_vehicle)}
-                </div>`
-              : ""
-          }
-
-          <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px">
-            ${(o.items || [])
-              .map(
-                (i) => `
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;gap:10px">
-                <a href="/product.html?id=${i.item_id}" style="font-weight:600">${RES.escapeHtml(i.item_name)} × ${i.quantity}</a>
-                <span>${RES.formatPKR(i.unit_price * i.quantity)}</span>
-              </div>
-            `
-              )
-              .join("")}
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-}
-
-window.cancelCustomerOrder = async function (orderId) {
-  const ok = await RES.confirmDialog(
-    "Cancel Pending Order?",
-    "Are you sure you want to cancel this order? Any loyalty points earned on it will be deducted automatically.",
-    "Yes, Cancel Order"
-  );
-  if (!ok) return;
-  try {
-    const res = await RES.api(`/api/orders/${orderId}/cancel`, { method: "POST", body: {} });
-    RES.toast(res.message, "success");
-    // Refresh user points & orders list
-    const me = await RES.api("/api/auth/me");
-    if (me.authenticated) RES.user = me.user;
-    await renderOrdersTab(document.getElementById("account-panel"));
-  } catch (err) {
-    RES.toast(err.message, "error");
-  }
-};
-
-window.openOrderInvoice = async function (orderId) {
-  try {
-    const { order } = await RES.api(`/api/orders/${orderId}`);
-    document.getElementById("invoice-modal-body").innerHTML = `
-      <div style="display:flex;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px">
-        <div style="display:flex;align-items:center;gap:10px">
-          <div>${RES.rtLogoSvg(34)}</div>
-          <div>
-            <strong style="font-size:1.15rem;color:var(--brand)">RANA TRADERS</strong>
-            <div style="font-size:0.8rem;color:var(--ink-muted)">Rana Traders (Private) Ltd • KallurKot, Punjab • 0300-7780200</div>
-          </div>
-        </div>
-        <div style="text-align:right;font-size:0.84rem">
-          <strong>${RES.escapeHtml(order.order_number)}</strong><br />
-          ${RES.escapeHtml(order.created_at)}
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.86rem;margin-bottom:16px">
-        <div>
-          <strong>Customer:</strong> ${RES.escapeHtml(order.customer_name)}<br />
-          <strong>Address:</strong> ${RES.escapeHtml(order.delivery_address)}, ${RES.escapeHtml(order.city)}<br />
-          <strong>Phone:</strong> ${RES.escapeHtml(order.phone)}
-        </div>
-        <div style="text-align:right">
-          <strong>Method:</strong> ${RES.escapeHtml(order.payment_method)}<br />
-          <strong>Transaction ID:</strong> ${RES.escapeHtml(order.transaction_id || "—")}<br />
-          <strong>Payment Status:</strong> ${RES.escapeHtml(order.payment_status)}
-        </div>
-      </div>
-      <table class="specs-table" style="margin-bottom:14px">
-        <thead><tr><th style="width:auto">Item</th><th style="width:70px">Qty</th><th style="width:120px">Subtotal</th></tr></thead>
-        <tbody>
-          ${order.items.map((i) => `<tr><td>${RES.escapeHtml(i.item_name)}</td><td>${i.quantity}</td><td>${RES.formatPKR(i.unit_price * i.quantity)}</td></tr>`).join("")}
-        </tbody>
-      </table>
-      <div style="text-align:right;font-size:1.1rem;font-weight:800">Total Paid / Payable: ${RES.formatPKR(order.total_amount)}</div>
-    `;
-    document.getElementById("invoice-modal").classList.add("open");
-  } catch (err) {
-    RES.toast(err.message, "error");
-  }
-};
-
-async function renderWishlistTab(panel) {
-  const res = await RES.api("/api/wishlist");
-  const list = res.wishlist || [];
-  if (!list.length) {
-    panel.innerHTML = `<div class="empty-state"><h3>Your Wishlist is Empty</h3><p>Click the heart icon on any appliance to save it for later.</p><a href="/catalog.html" class="btn btn-primary btn-sm" style="margin-top:12px">Explore Catalog</a></div>`;
-    return;
-  }
-
-  panel.innerHTML = `
-    <div class="panel-card">
-      <h2 style="margin:0 0 16px">Saved Wishlist (${list.length})</h2>
-      ${list
-        .map(
-          (w) => `
-        <div class="cart-item-row">
-          <img class="cart-thumb" src="${RES.escapeHtml(w.image || "/images/prod-ac-white.png")}" alt="" />
-          <div>
-            <div style="font-size:0.75rem;color:var(--ink-muted);font-weight:700">${RES.escapeHtml(w.brand_name)}</div>
-            <a href="/product.html?id=${w.item_id}" style="font-weight:700">${RES.escapeHtml(w.item_name)}</a>
-            <div style="margin-top:4px;font-weight:800;color:var(--brand)">${RES.formatPKR(w.price)} ${Number(w.stock_quantity) > 0 ? `<span class="badge badge-green" style="margin-left:6px">In Stock</span>` : `<span class="badge badge-red" style="margin-left:6px">Out of Stock</span>`}</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary btn-sm" ${Number(w.stock_quantity) <= 0 ? "disabled" : ""} onclick="moveWishlistItem(${w.item_id})">Move to Cart</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="removeWishlistItem(${w.item_id})">Remove</button>
-          </div>
-        </div>
-      `
-        )
-        .join("")}
-    </div>
-  `;
-}
-
-window.moveWishlistItem = async function (itemId) {
-  try {
-    const res = await RES.api(`/api/wishlist/${itemId}/move-to-cart`, { method: "POST" });
-    RES.toast(res.message, "success");
-    const cartRes = await RES.api("/api/cart").catch(() => ({ total_items: RES.cartCount }));
-    RES.cartCount = cartRes.total_items || 0;
-    window.updateHeaderBadges();
-    await renderWishlistTab(document.getElementById("account-panel"));
-  } catch (err) {
-    RES.toast(err.message, "error");
-  }
-};
-
-window.removeWishlistItem = async function (itemId) {
-  await RES.api(`/api/wishlist/${itemId}`, { method: "DELETE" });
-  RES.toast("Removed from wishlist.", "info");
-  await renderWishlistTab(document.getElementById("account-panel"));
-};
-
-async function renderLoyaltyTab(panel) {
-  const res = await RES.api("/api/loyalty");
-  panel.innerHTML = `
-    <div class="panel-card">
-      <h2 style="margin:0 0 6px">Loyalty Rewards Program</h2>
-      <p style="margin:0 0 18px;font-size:0.88rem;color:var(--ink-soft)">Earn <strong>1 point per Rs. 100 spent</strong> + <strong>25 bonus points</strong> for every verified buyer review. Redeem points directly at checkout (1 point = Rs. 10).</p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px">
-        <div style="flex:1;min-width:180px;background:var(--brand-soft);padding:16px;border-radius:10px">
-          <div style="font-size:0.75rem;font-weight:700;color:var(--brand);text-transform:uppercase">Available Points</div>
-          <div style="font-size:1.8rem;font-weight:800;color:var(--brand)">${res.balance} pts</div>
-        </div>
-        <div style="flex:1;min-width:180px;background:var(--green-soft);padding:16px;border-radius:10px">
-          <div style="font-size:0.75rem;font-weight:700;color:var(--green);text-transform:uppercase">Redeemable Voucher Value</div>
-          <div style="font-size:1.8rem;font-weight:800;color:var(--green)">${RES.formatPKR(res.pkr_value)}</div>
-        </div>
-      </div>
-
-      <h3 style="margin:0 0 10px;font-size:0.98rem">Points Activity History</h3>
-      ${
-        res.transactions.length
-          ? `<table class="specs-table">
-              <thead><tr><th style="width:auto">Activity</th><th style="width:110px">Earned</th><th style="width:110px">Redeemed</th><th style="width:150px">Date</th></tr></thead>
-              <tbody>
-                ${res.transactions
-                  .map(
-                    (t) => `
-                  <tr>
-                    <td><strong>${RES.escapeHtml(t.transaction_type)}</strong><br><small style="color:var(--ink-muted)">${RES.escapeHtml(t.note)}</small></td>
-                    <td style="color:var(--green);font-weight:700">${t.points_earned ? `+${t.points_earned}` : "—"}</td>
-                    <td style="color:var(--brand);font-weight:700">${t.points_redeemed ? `−${t.points_redeemed}` : "—"}</td>
-                    <td>${RES.escapeHtml((t.created_at || "").slice(0, 10))}</td>
-                  </tr>
-                `
-                  )
-                  .join("")}
-              </tbody>
-            </table>`
-          : `<p style="color:var(--ink-muted)">No points transactions yet.</p>`
-      }
-    </div>
-  `;
-}
-
-async function renderAlertsTab(panel) {
-  const res = await RES.api("/api/price-alerts");
-  const alerts = res.alerts || [];
-  if (!alerts.length) {
-    panel.innerHTML = `<div class="empty-state"><h3>No Price Drop Alerts Set</h3><p>Open any appliance detail page and click "Set Price Drop Alert" to track your target price.</p><a href="/catalog.html" class="btn btn-primary btn-sm" style="margin-top:12px">Browse Appliances</a></div>`;
-    return;
-  }
-
-  panel.innerHTML = `
-    <div class="panel-card">
-      <h2 style="margin:0 0 16px">Your Price Drop Alerts</h2>
-      ${alerts
-        .map(
-          (a) => `
-        <div class="cart-item-row">
-          <img class="cart-thumb" src="${RES.escapeHtml(a.image || "/images/prod-ac-white.png")}" alt="" />
-          <div>
-            <a href="/product.html?id=${a.item_id}" style="font-weight:700">${RES.escapeHtml(a.item_name)}</a>
-            <div style="font-size:0.86rem;color:var(--ink-soft);margin-top:4px">
-              Current Price: <strong>${RES.formatPKR(a.current_price)}</strong> • Target: <strong style="color:var(--brand)">${RES.formatPKR(a.target_price)}</strong>
-            </div>
-            <div style="margin-top:6px">${a.is_notified ? `<span class="badge badge-green">✓ Target Reached &amp; Notified</span>` : `<span class="badge badge-amber">Watching for Price Drop</span>`}</div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="deletePriceAlert(${a.alert_id})">Remove</button>
-        </div>
-      `
-        )
-        .join("")}
-    </div>
-  `;
-}
-
-window.deletePriceAlert = async function (alertId) {
-  await RES.api(`/api/price-alerts/${alertId}`, { method: "DELETE" });
-  RES.toast("Price alert removed.", "info");
-  await renderAlertsTab(document.getElementById("account-panel"));
-};
-
-async function renderNotificationsTab(panel) {
-  const res = await RES.api("/api/notifications");
-  const list = res.notifications || [];
-  if (list.some((n) => !n.is_read)) {
-    await RES.api("/api/notifications/read-all", { method: "POST" });
-    RES.user.unread_notifications = 0;
-    const pill = document.querySelector("#header-notif-link .count-pill");
-    if (pill) pill.classList.add("hidden");
-  }
-
-  if (!list.length) {
-    panel.innerHTML = `<div class="empty-state"><h3>No Notifications Yet</h3><p>Order confirmations, delivery driver alerts, and price-drop updates appear here.</p></div>`;
-    return;
-  }
-
-  panel.innerHTML = `
-    <div class="panel-card">
-      <h2 style="margin:0 0 16px">Notifications Inbox</h2>
-      ${list
-        .map(
-          (n) => `
-        <div class="review-card" style="border-left:4px solid var(--brand)">
-          <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:4px;flex-wrap:wrap">
-            <strong>${RES.escapeHtml(n.title)}</strong>
-            <span class="badge badge-gray">${RES.escapeHtml(n.type)} • ${RES.escapeHtml(n.channel)}</span>
-          </div>
-          <p style="margin:0 0 6px;font-size:0.88rem;color:var(--ink-soft)">${RES.escapeHtml(n.message)}</p>
-          <small style="color:var(--ink-muted)">${RES.escapeHtml(n.sent_at)}</small>
-        </div>
-      `
-        )
-        .join("")}
-    </div>
-  `;
-}
-
-function renderPasswordTab(panel) {
-  panel.innerHTML = `
-    <div class="panel-card" style="max-width:480px">
-      <h2 style="margin:0 0 16px">Change Account Password</h2>
-      <form id="change-pw-form">
-        <div class="form-group">
-          <label for="cp-cur">Current Password</label>
-          <input type="password" class="input" id="cp-cur" required />
-        </div>
-        <div class="form-group">
-          <label for="cp-new">New Password (min 6 chars, letters + numbers)</label>
-          <input type="password" class="input" id="cp-new" required minlength="6" />
-        </div>
-        <button type="submit" class="btn btn-primary">Update Password</button>
-      </form>
-    </div>
-  `;
-
-  document.getElementById("change-pw-form").addEventListener("submit", async (e) => {
+  document.getElementById("change-pw-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     try {
       const res = await RES.api("/api/auth/change-password", {
@@ -439,5 +135,338 @@ function renderPasswordTab(panel) {
     } catch (err) {
       RES.toast(err.message, "error");
     }
+  });
+
+  const hashTab = window.location.hash.replace("#", "");
+  const validTabs = ["profile", "orders", "wishlist", "loyalty", "alerts", "notifications", "password"];
+  switchAccountTab(validTabs.includes(hashTab) ? hashTab : "profile");
+}
+
+// Switches visible sidebar tab and fetches fresh data from the backend
+async function switchAccountTab(tab) {
+  window.location.hash = tab;
+  document.querySelectorAll("#account-sidebar button").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+  });
+  document.querySelectorAll("[data-tab-panel]").forEach(function (panel) {
+    panel.classList.toggle("hidden", panel.getAttribute("data-tab-panel") !== tab);
+  });
+
+  if (tab === "profile") fillProfileTab();
+  else if (tab === "orders") await loadOrdersTab();
+  else if (tab === "wishlist") await loadMemberWishlistTab();
+  else if (tab === "loyalty") await loadLoyaltyTab();
+  else if (tab === "alerts") await loadAlertsTab();
+  else if (tab === "notifications") await loadNotificationsTab();
+}
+
+function fillProfileTab() {
+  const u = RES.user;
+  document.getElementById("pf-meta").textContent = "Username: @" + u.username + " \u2022 Email: " + u.email;
+  document.getElementById("pf-points").textContent = u.loyalty_points + " pts (" + RES.formatPKR(u.loyalty_points * 10) + ")";
+  document.getElementById("pf-name").value = u.full_name || "";
+  document.getElementById("pf-phone").value = u.phone || "";
+  document.getElementById("pf-address").value = u.address || "";
+}
+
+async function loadOrdersTab() {
+  const wrap = document.getElementById("orders-list");
+  const empty = document.getElementById("orders-empty");
+  wrap.replaceChildren();
+
+  try {
+    const res = await RES.api("/api/orders");
+    const orders = res.orders || [];
+    if (!orders.length) {
+      empty.classList.remove("hidden");
+      return;
+    }
+    empty.classList.add("hidden");
+    orders.forEach(function (o) {
+      wrap.appendChild(buildOrderCard(o, false));
+    });
+  } catch (err) {
+    RES.toast(err.message, "error");
+  }
+}
+
+// Builds an order card with its 5-stage progress timeline, driver info, and Invoice button
+function buildOrderCard(order, isGuestView) {
+  const card = RES.cloneTemplate("tpl-order-card");
+  card.querySelector(".oc-num").textContent = order.order_number;
+  RES.applyStatusBadge(card.querySelector(".oc-status"), order.status);
+  card.querySelector(".oc-meta").textContent =
+    "Placed: " + order.created_at + " \u2022 Payment: " + (order.payment_method || "COD") + " (" + (order.payment_status || "Pending") + ")";
+  card.querySelector(".oc-total").textContent = RES.formatPKR(order.total_amount);
+
+  card.querySelector(".oc-invoice-btn").addEventListener("click", function () {
+    if (isGuestView) {
+      showInvoiceModal(order);
+    } else {
+      openOrderInvoice(order.order_id);
+    }
+  });
+
+  const cancelBtn = card.querySelector(".oc-cancel-btn");
+  if (!isGuestView && order.status === "Pending") {
+    cancelBtn.classList.remove("hidden");
+    cancelBtn.addEventListener("click", function () {
+      cancelCustomerOrder(order.order_id);
+    });
+  }
+
+  const timeline = card.querySelector(".oc-timeline");
+  const cancelBanner = card.querySelector(".oc-cancel-banner");
+  if (order.status === "Cancelled") {
+    timeline.classList.add("hidden");
+    cancelBanner.textContent = "Order Cancelled" + (order.cancel_reason ? " — " + order.cancel_reason : "");
+    cancelBanner.classList.remove("hidden");
+  } else {
+    const stageIdx = ORDER_STAGES.indexOf(order.status);
+    ORDER_STAGES.forEach(function (st, idx) {
+      const stepFrag = RES.cloneTemplate("tpl-timeline-step");
+      const stepEl = stepFrag.querySelector(".timeline-step");
+      if (idx < stageIdx) stepEl.classList.add("done");
+      else if (idx === stageIdx) stepEl.classList.add("current");
+      stepFrag.querySelector(".timeline-dot").textContent = idx <= stageIdx ? "\u2713" : String(idx + 1);
+      stepFrag.querySelector(".tl-label").textContent = st;
+      timeline.appendChild(stepFrag);
+    });
+  }
+
+  if (order.driver_name) {
+    const drvEl = card.querySelector(".oc-driver");
+    drvEl.textContent = "Delivery Driver: " + order.driver_name + " (" + order.driver_phone + ") \u2022 Vehicle: " + order.driver_vehicle;
+    drvEl.classList.remove("hidden");
+  }
+
+  const itemsWrap = card.querySelector(".oc-items");
+  (order.items || []).forEach(function (i) {
+    const itemFrag = RES.cloneTemplate("tpl-order-item-row");
+    const link = itemFrag.querySelector(".oi-link");
+    link.href = "/product.html?id=" + i.item_id;
+    link.textContent = i.item_name + " \u00d7 " + i.quantity;
+    itemFrag.querySelector(".oi-amt").textContent = RES.formatPKR(i.unit_price * i.quantity);
+    itemsWrap.appendChild(itemFrag);
+  });
+
+  return card;
+}
+
+async function cancelCustomerOrder(orderId) {
+  const ok = await RES.confirmDialog(
+    "Cancel Pending Order?",
+    "Are you sure you want to cancel this order? Any loyalty points earned on it will be reversed.",
+    "Yes, Cancel Order"
+  );
+  if (!ok) return;
+  try {
+    const res = await RES.api("/api/orders/" + orderId + "/cancel", { method: "POST", body: {} });
+    RES.toast(res.message, "success");
+    const me = await RES.api("/api/auth/me");
+    if (me.authenticated) RES.user = me.user;
+    await loadOrdersTab();
+  } catch (err) {
+    RES.toast(err.message, "error");
+  }
+}
+
+async function openOrderInvoice(orderId) {
+  try {
+    const data = await RES.api("/api/orders/" + orderId);
+    showInvoiceModal(data.order);
+  } catch (err) {
+    RES.toast(err.message, "error");
+  }
+}
+
+function showInvoiceModal(order) {
+  document.getElementById("mi-order-num").textContent = order.order_number;
+  document.getElementById("mi-date").textContent = order.created_at;
+  document.getElementById("mi-cust").textContent = order.customer_name;
+  document.getElementById("mi-addr").textContent = order.delivery_address + ", " + order.city;
+  document.getElementById("mi-phone").textContent = order.phone;
+  document.getElementById("mi-method").textContent = order.payment_method || "COD";
+  document.getElementById("mi-tx").textContent = order.transaction_id || "—";
+  document.getElementById("mi-status").textContent = order.payment_status || "Pending";
+
+  const tbody = document.getElementById("mi-items-tbody");
+  tbody.replaceChildren();
+  (order.items || []).forEach(function (i) {
+    const row = RES.cloneTemplate("tpl-modal-inv-row");
+    row.querySelector(".mir-name").textContent = i.item_name;
+    row.querySelector(".mir-qty").textContent = String(i.quantity);
+    row.querySelector(".mir-sub").textContent = RES.formatPKR(i.unit_price * i.quantity);
+    tbody.appendChild(row);
+  });
+
+  document.getElementById("mi-total").textContent = "Total Paid / Payable: " + RES.formatPKR(order.total_amount);
+  document.getElementById("invoice-modal").classList.add("open");
+}
+
+function buildWishlistRow(w, isGuest) {
+  const row = RES.cloneTemplate("tpl-wishlist-row");
+  const inStock = Number(w.stock_quantity) > 0;
+
+  row.querySelector(".wl-img").src = w.image || "/images/prod-ac-white.png";
+  row.querySelector(".wl-brand").textContent = w.brand_name;
+  const nameLink = row.querySelector(".wl-name");
+  nameLink.href = "/product.html?id=" + w.item_id;
+  nameLink.textContent = w.item_name;
+  row.querySelector(".wl-price").textContent = RES.formatPKR(w.price);
+
+  const stEl = row.querySelector(".wl-stock");
+  stEl.className = "badge " + (inStock ? "badge-green" : "badge-red");
+  stEl.textContent = inStock ? "In Stock" : "Out of Stock";
+
+  const moveBtn = row.querySelector(".wl-move-btn");
+  moveBtn.disabled = !inStock;
+  moveBtn.addEventListener("click", async function () {
+    if (isGuest) {
+      await RES.addToCart(w.item_id, 1, w.item_name);
+      const next = RES.getGuestWishlist().filter(function (x) { return x !== Number(w.item_id); });
+      RES.saveGuestWishlist(next);
+      RES.wishlistIds = next;
+      window.updateHeaderBadges();
+      await renderGuestWishlist();
+    } else {
+      try {
+        const res = await RES.api("/api/wishlist/" + w.item_id + "/move-to-cart", { method: "POST" });
+        const cartRes = await RES.api("/api/cart").catch(function () { return { total_items: RES.cartCount }; });
+        RES.cartCount = Number(cartRes.total_items || 0);
+        RES.wishlistIds = RES.wishlistIds.filter(function (x) { return x !== Number(w.item_id); });
+        window.updateHeaderBadges();
+        RES.showPopupAlert("Moved to Cart", res.message, "/cart.html", "View Cart (" + RES.cartCount + ")", "cart");
+        await loadMemberWishlistTab();
+      } catch (err) {
+        RES.toast(err.message, "error");
+      }
+    }
+  });
+
+  row.querySelector(".wl-remove-btn").addEventListener("click", async function () {
+    await RES.toggleWishlist(w.item_id, w.item_name);
+    if (isGuest) await renderGuestWishlist();
+    else await loadMemberWishlistTab();
+  });
+
+  return row;
+}
+
+async function loadMemberWishlistTab() {
+  const wrap = document.getElementById("member-wishlist-list");
+  const empty = document.getElementById("member-wishlist-empty");
+  const title = document.getElementById("member-wish-title");
+  wrap.replaceChildren();
+
+  const res = await RES.api("/api/wishlist");
+  const list = res.wishlist || [];
+  RES.wishlistIds = list.map(function (w) { return Number(w.item_id); });
+  window.updateHeaderBadges();
+  title.textContent = "Saved Wishlist (" + list.length + ")";
+
+  if (!list.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  list.forEach(function (w) {
+    wrap.appendChild(buildWishlistRow(w, false));
+  });
+}
+
+async function loadLoyaltyTab() {
+  const res = await RES.api("/api/loyalty");
+  document.getElementById("ly-balance").textContent = res.balance + " pts";
+  document.getElementById("ly-value").textContent = RES.formatPKR(res.pkr_value);
+
+  const tbody = document.getElementById("loyalty-tbody");
+  const table = document.getElementById("loyalty-table");
+  const empty = document.getElementById("loyalty-empty");
+  tbody.replaceChildren();
+
+  const txs = res.transactions || [];
+  if (!txs.length) {
+    table.classList.add("hidden");
+    empty.classList.remove("hidden");
+    return;
+  }
+
+  table.classList.remove("hidden");
+  empty.classList.add("hidden");
+  txs.forEach(function (t) {
+    const row = RES.cloneTemplate("tpl-loyalty-row");
+    row.querySelector(".ly-type").textContent = t.transaction_type;
+    row.querySelector(".ly-note").textContent = t.note || "";
+    row.querySelector(".ly-earned").textContent = t.points_earned ? "+" + t.points_earned : "—";
+    row.querySelector(".ly-redeemed").textContent = t.points_redeemed ? "\u2212" + t.points_redeemed : "—";
+    row.querySelector(".ly-date").textContent = (t.created_at || "").slice(0, 10);
+    tbody.appendChild(row);
+  });
+}
+
+async function loadAlertsTab() {
+  const wrap = document.getElementById("alerts-list");
+  const empty = document.getElementById("alerts-empty");
+  wrap.replaceChildren();
+
+  const res = await RES.api("/api/price-alerts");
+  const list = res.alerts || [];
+  if (!list.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  list.forEach(function (a) {
+    const row = RES.cloneTemplate("tpl-alert-row");
+    row.querySelector(".al-img").src = a.image || "/images/prod-ac-white.png";
+    const link = row.querySelector(".al-name");
+    link.href = "/product.html?id=" + a.item_id;
+    link.textContent = a.item_name;
+    row.querySelector(".al-prices").textContent =
+      "Current: " + RES.formatPKR(a.current_price) + " \u2022 Target: " + RES.formatPKR(a.target_price);
+
+    const st = row.querySelector(".al-status");
+    st.className = "badge " + (a.is_notified ? "badge-green" : "badge-amber");
+    st.textContent = a.is_notified ? "Target Reached & Notified" : "Watching for Price Drop";
+
+    row.querySelector(".al-remove-btn").addEventListener("click", async function () {
+      await RES.api("/api/price-alerts/" + a.alert_id, { method: "DELETE" });
+      RES.toast("Price alert removed.", "info");
+      await loadAlertsTab();
+    });
+
+    wrap.appendChild(row);
+  });
+}
+
+async function loadNotificationsTab() {
+  const wrap = document.getElementById("notifs-list");
+  const empty = document.getElementById("notifs-empty");
+  wrap.replaceChildren();
+
+  const res = await RES.api("/api/notifications");
+  const list = res.notifications || [];
+
+  if (list.some(function (n) { return !n.is_read; })) {
+    await RES.api("/api/notifications/read-all", { method: "POST" });
+    RES.user.unread_notifications = 0;
+    window.updateHeaderBadges();
+  }
+
+  if (!list.length) {
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  list.forEach(function (n) {
+    const card = RES.cloneTemplate("tpl-notif-card");
+    card.querySelector(".nf-title").textContent = n.title;
+    card.querySelector(".nf-meta").textContent = n.type + " \u2022 " + n.channel;
+    card.querySelector(".nf-msg").textContent = n.message;
+    card.querySelector(".nf-date").textContent = n.sent_at;
+    wrap.appendChild(card);
   });
 }

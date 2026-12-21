@@ -1,216 +1,162 @@
-# Rana Traders — Complete Website Development & Usage Guide
+# Rana Traders — Complete Website Development, Usage & Database Guide
 
-Welcome to the complete, easy-to-read guide for the **Rana Traders** online appliance store and management portal. Everything here is explained in simple, everyday language so you can understand how the website works, run it offline on your laptop, connect it to the cloud database, deploy it live on the internet, and customize it whenever you want.
-
----
-
-## 1. What This Website Is
-
-**Rana Traders** is a full e-commerce web application built for a real home-appliance showroom (**Rana Traders (Private) Ltd**, Main Bazaar, KallurKot, Punjab — Helpline/WhatsApp: `0300-7780200`).
-
-It has two complete sides:
-1. **Customer Storefront** (`http://127.0.0.1:5000`) — where shoppers browse appliances, switch between **Light and Dark Mode**, calculate monthly WAPDA electricity bills, compare up to 3 models side-by-side, use the Buying Guide, apply coupons and loyalty points, check out with COD / JazzCash / EasyPaisa, print showroom invoices, and track their delivery in 5 live stages.
-2. **Staff / Store Manager Portal** (`http://127.0.0.1:5000/admin.html`) — a 14-section control panel where store management adds products, adjusts prices (which automatically notifies customers who set a Price Drop Alert), dispatches delivery drivers, updates the WAPDA unit tariff, exports CSV/PDF inventory and sales reports, and manages users, dealers, banners, coupons, reviews, and FAQs.
+Welcome to the complete, beginner-friendly guide for **Rana Traders**. Everything is written in simple wording so you can easily read the code, edit any page, run the website offline or online, and open/edit database tables in front of an invigilator.
 
 ---
 
-## 2. How the Website Was Developed (Simple Architecture)
+## 1. How the Code Is Structured (Easy Beginner Architecture)
 
-The website is intentionally built with **zero heavy frontend frameworks** so it stays fast, simple to read, and 100% under your control.
+The whole website is intentionally kept **100% pure HTML5, Internal CSS, Vanilla JavaScript, and Python Flask** — zero complicated frontend frameworks and zero external CSS files.
 
-### A. Frontend (What Users See in the Browser)
-- **Pure HTML5 + Internal CSS**: All 10 web pages live in `d:\rana_traders\public\`. Each HTML page has its own **Internal CSS** (`<style>...</style>`) directly inside `<head>`. There are **no external `.css` files** and no third-party UI frameworks (no Bootstrap, no Tailwind, no CDN dependencies).
-- **Light & Dark Mode Switch**:
-  - Every page defines clean CSS variables in `:root` (Light Mode) and `[data-theme="dark"]` (Dark Mode).
-  - Clicking the **Dark / Light** button in the header (or in the Staff Portal top bar) toggles the theme and saves your choice in browser `localStorage` (`rt_theme`).
-  - A tiny one-line script in `<head>` reads your saved preference *before* the page paints so there is never a white flash when moving between pages in Dark Mode.
-  - When printing an invoice or report, `@media print` automatically forces crisp black text on white paper even if you are browsing in Dark Mode.
-- **Custom RT Monogram Logo**:
-  - Designed as a crisp inline vector SVG (`RES.rtLogoSvg()` in `public/js/api.js`) with crimson `#B92321`, crisp white `RT` lettering, and a subtle gold accent bar.
-  - Also embedded directly as the browser tab favicon in every HTML page.
-- **Pure Vanilla JavaScript (ES6)**:
-  - Twelve lightweight `.js` files inside `public/js/` power all interactivity (live search suggestions, filters, hero slider, WAPDA calculator, cart totals, modals, toasts, and all 14 Staff Portal tabs) using standard browser `fetch()`.
-
-### B. Backend (The Server Logic)
-- Built with **Python 3 + Flask** (`d:\rana_traders\backend\`).
-- Organized cleanly into 5 modular API route files:
-  - `auth_routes.py` — registration, sign-in, sign-out, profile updates, password change, and 6-digit password reset.
-  - `catalog_routes.py` — homepage data, live search suggestions, filtered/sorted catalog, product details, 3-way comparison, Buying Guide recommendations, and WAPDA tariff lookup.
-  - `shop_routes.py` — cart, coupons, checkout & invoices, order tracking & cancellation, verified buyer reviews, wishlist, price drop alerts, loyalty points, and customer notifications.
-  - `support_routes.py` — customer FAQs and showroom contact messages.
-  - `admin_routes.py` — all 14 Staff Portal endpoints (dashboard KPIs, inventory CRUD & CSV export, order status & driver dispatch, driver fleet CRUD, dealers, sales reports, coupons, categories/brands, banners, WAPDA tariff, user management, review moderation, notification history, and FAQs/inquiries).
-- **Built-in Security**:
-  - Passwords are stored using **salted PBKDF2 hashing** (never plain text).
-  - Sessions use signed **HttpOnly cookies** (with Bearer token support).
-  - Every database query uses **parameterized placeholders**, preventing SQL injection.
-  - Staff endpoints strictly require an authenticated `Admin` role.
-
-### C. Dual Database Engine (Works Both Offline and Online!)
-- Handled automatically by `backend/db.py`:
-  - **Offline Mode (SQLite 3)**: If `DATABASE_URL` in `.env` is empty, the website automatically creates and uses the local database file `database/rana_electronics.db`. All 25 tables and starter appliances are seeded automatically on first launch — **zero internet required**.
-  - **Online Mode (Supabase PostgreSQL)**: If `DATABASE_URL` in `.env` (or Vercel Environment Variables) contains your PostgreSQL connection string, `backend/db.py` automatically switches to **PostgreSQL** (`psycopg2`) and converts SQL placeholders cleanly behind the scenes.
+### Clean Separation of HTML, CSS & JavaScript
+1. **HTML Files (`d:\rana_traders\public\*.html`) hold 100% of the structure + Internal CSS**:
+   - Every one of the 10 pages (`index.html`, `catalog.html`, `product.html`, `compare.html`, `guide.html`, `cart.html`, `account.html`, `auth.html`, `support.html`, `admin.html`) has:
+     - **Internal `<style>...</style>`** directly inside `<head>` with clear numbered sections (Colors/Theme Variables, Base Reset, Buttons/Modals, Header/Footer, Product Cards, Page Layout, Responsive Media Queries).
+     - **Full Header, Simple `RT` Logo, Navigation, Footer, Modals, and Popup Alert** right inside the HTML — so if you want to change a heading, button text, link, or color, you just open that `.html` file and edit it directly!
+     - **HTML5 `<template id="tpl-...">` blocks** at the bottom of each HTML page for repeating items (such as a Product Card, Cart Item Row, Order Card, FAQ Item, or Admin Table Row).
+2. **JavaScript Files (`d:\rana_traders\public\js\*.js`) hold ONLY Pure JavaScript (Zero HTML!)**:
+   - There is **no HTML markup anywhere inside the `.js` files**.
+   - Each `.js` file simply fetches JSON data from Flask, clones the HTML `<template>` using `RES.cloneTemplate("tpl-...")`, fills in `.textContent`, `.src`, and `.href`, and attaches button click handlers.
+   - This makes every file short, safe, and super easy for a beginner to read and modify!
+3. **Backend (`d:\rana_traders\backend\`)**:
+   - **Python Flask** split into 5 clean route files (`auth_routes.py`, `catalog_routes.py`, `shop_routes.py`, `support_routes.py`, `admin_routes.py`).
+   - **Dual Database (`backend/db.py`)**: Automatically runs on **Offline SQLite 3** (`database/rana_electronics.db`) when `DATABASE_URL` is blank, OR switches automatically to **Online Supabase PostgreSQL** when `DATABASE_URL` is filled in `.env`.
 
 ---
 
-## 3. Folder & File Map (What Everything Does)
+## 2. Key Storefront & Staff Features
 
-| Path | What It Does |
-| --- | --- |
-| `run.py` | Double-click / terminal launcher to start the website on your laptop (`http://127.0.0.1:5000`). |
-| `.env` | Your local configuration file (leave `DATABASE_URL=` empty for Offline SQLite; paste Supabase URL for Online mode). |
-| `api/index.py` & `vercel.json` | Serverless entry point and routing config that lets Vercel host both the frontend and Flask API online. |
-| `requirements.txt` | Lists the Python packages needed (`Flask`, `Flask-CORS`, `psycopg2-binary`, `python-dotenv`, `Werkzeug`). |
-| `database/rana_electronics.db` | Offline SQLite database storing all products, users, orders, drivers, dealers, coupons, reviews, and notifications. |
-| `database/supabase_schema.sql` | Full PostgreSQL schema (25 normalized tables + indexes) for cloud setup. |
-| `backend/app.py` | Creates the Flask web app, registers all API blueprints, and serves the HTML/JS/image files from `public/`. |
-| `backend/db.py` | Smart dual-database connector (SQLite offline ↔ PostgreSQL online). |
-| `backend/schema.py` | Auto-creates tables and seeds realistic Pakistani appliances, brands, dealers, drivers, coupons, and FAQs. |
-| `backend/auth.py` | Password hashing, signed tokens, cookie helpers, and `@login_required` / `@admin_required` checks. |
-| `backend/routes/*.py` | All REST API endpoints split cleanly by area (Auth, Catalog, Shop, Support, Admin). |
-| `public/*.html` | The 10 self-contained web pages (each includes its own Internal CSS + Light/Dark mode + RT favicon). |
-| `public/js/*.js` | Pure Vanilla JS controllers for each page (`api.js`, `layout.js`, `home.js`, `catalog.js`, `product.js`, `compare.js`, `guide.js`, `cart.js`, `account.js`, `auth.js`, `support.js`, `admin.js`). |
-| `public/images/*.png` | Studio product photographs and editorial homepage hero banners. |
+### Customer Storefront (`http://127.0.0.1:5000`)
+- **Simple Sleek `RT` Logo & Light/Dark Mode**: Minimalist crimson `RT` badge + persistent **Dark / Light** button in the header (zero white flash on page reload).
+- **Responsive on Every Screen Size**: Cleanly adapts from large desktop monitors down to laptops, tablets, and small mobile phones (`320px+`) with zero horizontal scrolling.
+- **No Account Required to Shop (Fast Guest Checkout!)**:
+  - Visitors can add items to **Cart** or **Wishlist**, apply promo codes (`RANA10`, `SUMMER5`, `WELCOME15`), complete checkout via **Cash on Delivery**, **JazzCash**, or **EasyPaisa**, print their **Showroom Invoice**, and track their order by **Order Number + Phone** on `/account.html` — all **without creating an account**!
+  - If a guest later decides to Sign In or Register, their guest cart and wishlist merge automatically into their account.
+- **Small Wishlist Button Right Next to "Add to Cart"**:
+  - Every product card has a heart icon button right beside **Add to Cart**, so shoppers never have to open the product page just to wishlist an item.
+- **Popup Alert + Live Count Badges on BOTH Cart & Wishlist**:
+  - Adding an item to Cart or Wishlist immediately shows a sleek **Popup Alert** confirming what was added and updates the live number badge on the **Cart** and **Wishlist** icons in the top header.
+- **Multi-Picture Product Gallery & WAPDA Bill Estimator**:
+  - Product detail pages display clickable multi-photo thumbnails, a live **Monthly WAPDA Electricity Bill Estimator**, **Price Drop Alerts**, **Verified Buyer Reviews**, and **Side-by-Side Comparison (up to 3 models)**.
 
----
-
-## 4. Complete Feature Walkthrough
-
-### Customer Storefront Pages
-1. **Homepage (`index.html`)**: Auto-playing showroom hero slider, store promises strip, category cards, tabbed popular picks, Practical Tools band (Bill Estimator, Buying Guide, Comparison), fresh arrivals, and brand strip.
-2. **Appliance Catalog (`catalog.html`)**: Live filtering by keyword, category, brand, capacity/size, min–max PKR price, minimum star rating, in-stock toggle, and 5 sorting options.
-3. **Product Details (`product.html`)**: Multi-photo gallery, live stock status, loyalty points preview, **Monthly WAPDA Electricity Bill Estimator** (interactive hours/day slider calculating monthly kWh, daily cost, and monthly PKR bill), **Set Price Drop Alert** modal, full technical specs table, **Verified Buyer Reviews** (only real buyers can review, earning +25 bonus points), and related items.
-4. **Side-by-Side Comparison (`compare.html`)**: Compare up to 3 models side by side. Rows where specs differ are automatically highlighted in amber, with a "Show Differences Only" checkbox.
-5. **Appliance Buying Guide (`guide.html`)**: 4 quick questions (appliance type, room/family size, maximum budget, preferred brand) return ranked showroom matches with match percentages and plain-English reasons.
-6. **Cart & Checkout (`cart.html`)**: Quantity controls, clickable store promo codes, Loyalty Points redemption (1 point = Rs. 10), Cash on Delivery / JazzCash / EasyPaisa checkout, and an instant **Printable Showroom Invoice** with RT logo and transaction ID.
-7. **Customer Account (`account.html`)**: 7 tabs — Profile & Settings, Order History with 5-stage visual tracking timeline + assigned driver details + Cancel Pending Order + Invoice viewer, Wishlist (with one-click Move to Cart), Loyalty Points Ledger, Price Drop Alerts tracker, Notifications Inbox, and Change Password.
-8. **Sign In / Create Account (`auth.html`)**: Login, new customer signup (+50 welcome loyalty points), and 2-step 6-digit password reset.
-9. **Help Center & FAQs (`support.html`)**: Topic-grouped expandable FAQs, direct showroom inquiry form, showroom location/timings, and one-click WhatsApp support (`0300-7780200`).
-
-### Staff / Store Manager Portal (`/admin.html`)
-1. **Dashboard Summary**: Live revenue, order count, active products, customers, dealers, drivers, order status breakdown, recent orders, low-stock alerts (≤ 5 units), and top-selling appliances.
-2. **Sales & Analytics**: Filter by All Time, Today, Weekly, Monthly, or Yearly with pure-CSS horizontal revenue bars, product sales breakdown, and one-click PDF/Print export.
-3. **Items & Inventory Report**: Search/filter inventory, Export CSV, Print/PDF report, Add/Edit appliances (with studio photo presets or custom JPG/PNG upload up to 5MB). **Lowering a product's price automatically triggers matching customer Price Drop Alerts!**
-4. **Orders & Dispatch**: Filter orders by status, update order stage (`Pending → Processing → Shipped → Out for Delivery → Delivered`), or assign an available delivery driver.
-5. **Delivery Drivers**: Full fleet CRUD + one-click **Confirm Delivered** button (marks the order Delivered, marks COD Paid, and frees the driver automatically).
-6. **Discount Coupons**: Create, edit, toggle, or delete percentage promo codes with minimum order and expiry rules.
-7. **Categories & Brands**: Add or remove departments and authorized brands.
-8. **Dealers & Suppliers**: Manage wholesale suppliers and link which brands each dealer supplies.
-9. **Homepage Banners**: Upload or choose banner photos and update hero headlines/buttons live.
-10. **WAPDA Tariff Rate**: Update the per-unit PKR electricity rate once and it updates the Bill Estimator across every appliance page instantly.
-11. **User Management**: Search users, add staff/customers, edit profiles, block/unblock accounts, or delete accounts.
-12. **Customer Reviews**: Moderate reviews (deleting a review automatically recalculates the product's star average).
-13. **Notification History**: Audit log of every Email and SMS alert sent by the system.
-14. **FAQs & Inquiries**: Add/edit/delete storefront FAQs and read all messages sent via the Contact form.
+### Staff / Store Manager Portal (`http://127.0.0.1:5000/admin.html`)
+- **Multiple Product Pictures Upload**: When adding or editing an appliance in **Items & Inventory Report**, you can select **multiple image files at once** (or add extra studio photos), preview all thumbnails, choose which photo is the **Primary (Main)** picture, or remove individual pictures.
+- **14 Management Sections**: Dashboard Summary, Sales & Analytics (PDF/Print), Items & Inventory (CSV Export + automatic Price Drop Alerts when lowering prices), Orders & Driver Dispatch (shows both Member and Guest orders!), Delivery Drivers fleet, Discount Coupons, Categories & Brands, Dealers & Suppliers, Homepage Banners, live WAPDA Tariff Rate, User Management, Reviews Moderation, Notification History, and FAQs & Inquiries.
 
 ---
 
-## 5. Private Accounts & Promo Codes (Keep Private)
+## 3. Private Accounts & Promo Codes (For Your Own Use)
 
-> **Note:** These starter credentials are intentionally **not** displayed anywhere on the public website. Keep this section for your own use.
+> These are **never** shown on the public website.
 
-- **Store Manager (Staff Portal `/admin.html`)**:
-  - Email / Username: `admin@ranatraders.pk` (or simply `admin`)
-  - Password: `admin123`
-- **Sample Customer Account**:
-  - Email: `raheel@example.com`
-  - Password: `customer123`
-- **Built-In Promo Codes** (can be edited or removed in Staff Portal → Discount Coupons):
-  - `RANA10` — 10% OFF (min order Rs. 50,000)
-  - `SUMMER5` — 5% OFF (min order Rs. 20,000)
-  - `WELCOME15` — 15% OFF (min order Rs. 100,000)
+- **Staff / Admin Portal (`/admin.html`)**: `admin@ranatraders.pk` (or `admin`) / `admin123`
+- **Sample Customer Account**: `raheel@example.com` / `customer123`
+- **Active Promo Codes**: `RANA10` (10% off, min Rs. 50,000), `SUMMER5` (5% off, min Rs. 20,000), `WELCOME15` (15% off, min Rs. 100,000)
 
 ---
 
-## 6. How to Run the Website OFFLINE (No Internet Required)
+## 4. How to Run the Website OFFLINE vs ONLINE
 
-You only need **Python 3** installed on your computer.
-
-### First-Time Setup (Only Needed Once on a New PC)
-1. Open **PowerShell** (or Command Prompt) inside `d:\rana_traders`:
-   ```powershell
-   cd d:\rana_traders
-   ```
-2. Install the required Python libraries:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-### Running Offline Every Day
-1. Open `d:\rana_traders\.env` and make sure `DATABASE_URL=` is empty:
+### Running OFFLINE (Local SQLite — Zero Internet Needed)
+1. Open `d:\rana_traders\.env` and leave `DATABASE_URL=` blank:
    ```env
    DATABASE_URL=
    SECRET_KEY=rana-traders-local-secret
    ```
-2. Start the server:
+2. Open PowerShell inside `d:\rana_traders` and run:
    ```powershell
    python run.py
    ```
-3. Open your browser (Chrome / Edge / Firefox) and visit:
-   - **Customer Store**: `http://127.0.0.1:5000`
-   - **Staff / Manager Portal**: `http://127.0.0.1:5000/admin.html`
-4. To stop the server at any time, click inside the PowerShell window and press **`Ctrl + C`**.
+3. Open **http://127.0.0.1:5000** in your browser (press `Ctrl + C` in PowerShell to stop).
 
-### Backing Up or Resetting Offline Data
-- **Backup**: Simply copy `d:\rana_traders\database\rana_electronics.db` to a USB drive or another folder.
-- **Fresh Reset**: Stop the server, delete `d:\rana_traders\database\rana_electronics.db`, and run `python run.py` again. The app will recreate a fresh, clean database with all starter items automatically!
-
----
-
-## 7. How to Use the Website ONLINE (Supabase Cloud DB + Live Vercel Hosting)
-
-When you want your website accessible from any phone or computer anywhere in the world, you connect two free cloud services: **Supabase** (cloud PostgreSQL database) and **Vercel** (live website hosting).
-
-### Step A: Connect Your Live Supabase PostgreSQL Database
-Your cloud database project (`hytfvvtfifoxceqgplrh`) already has all 25 tables, indexes, security rules, and starter products installed!
-
-1. Open your Supabase Database Settings page:
+### Running ONLINE (Supabase PostgreSQL + Vercel)
+1. Reset/confirm your Supabase database password here:
    `https://supabase.com/dashboard/project/hytfvvtfifoxceqgplrh/settings/database`
-2. Click **Reset database password** and set a clean password (tip: avoid `@` or special symbols if you want it extra simple, though `backend/db.py` handles `@` automatically too).
-3. Open `d:\rana_traders\.env` and paste your connection string (replacing `YOUR_NEW_PASSWORD` with the password you just set):
+2. Paste your connection string into `d:\rana_traders\.env`:
    ```env
-   DATABASE_URL=postgresql://postgres.hytfvvtfifoxceqgplrh:YOUR_NEW_PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
+   DATABASE_URL=postgresql://postgres.hytfvvtfifoxceqgplrh:YOUR_PASSWORD@aws-0-ap-south-1.pooler.supabase.com:6543/postgres
    SECRET_KEY=rana-traders-live-secret-2026
    ```
-4. Restart the local server (`python run.py`). Your terminal will confirm it connected to **Supabase PostgreSQL (Online Cloud)** — any order placed or product edited now saves directly in the cloud!
+3. Restart `python run.py` — the terminal will say `Database Mode : Supabase PostgreSQL (Online Cloud)`.
+4. To publish live at a public `https://...vercel.app` link, push `d:\rana_traders` to a free GitHub repo and import it in Vercel (`https://vercel.com`) with `DATABASE_URL` and `SECRET_KEY` set in Vercel → Settings → Environment Variables.
 
-### Step B: Publish the Website Live on Vercel (`https://your-store.vercel.app`)
-Your project already includes `vercel.json`, `api/index.py`, and `requirements.txt`, and your Vercel project (`rana-electronics`) is already created.
+---
 
-**Easiest Method (Recommended — Free GitHub + 2-Click Vercel Deploy):**
-1. Create a free account at `https://github.com` and create a new repository named `rana-traders`.
-2. In PowerShell inside `d:\rana_traders`, push your code to GitHub:
-   ```powershell
-   git remote add origin https://github.com/YOUR_GITHUB_USERNAME/rana-traders.git
-   git push -u origin main
+## 5. How to View & Edit Database Tables (To Show an Invigilator!)
+
+### A. OFFLINE Database (`d:\rana_traders\database\rana_electronics.db` — SQLite 3)
+
+#### Method 1: Visual App — DB Browser for SQLite *(Best & Cleanest for Showing an Invigilator!)*
+1. Download the free app **DB Browser for SQLite** (`https://sqlitebrowser.org/dl/`).
+2. Open it → click **Open Database** → choose `d:\rana_traders\database\rana_electronics.db`.
+3. Click the **Database Structure** tab to show all **25 normalized tables** (`users`, `items`, `item_images`, `orders`, `order_items`, `payments`, `drivers`, `coupons`, `reviews`, etc.).
+4. Click the **Browse Data** tab → pick any table from the dropdown (for example `orders` right after placing a guest order on the website, or `item_images` after uploading multiple photos!).
+5. **How to make a change**:
+   - Double-click any cell (for example, change an appliance's `price` or `stock_quantity` in `items`, or change an order's `status` in `orders`).
+   - Click **Write Changes** in the top toolbar to save it to disk!
+   - Refresh the website in Chrome and the invigilator immediately sees the updated value live!
+6. To run SQL directly, click the **Execute SQL** tab, type a query like:
+   ```sql
+   SELECT order_number, customer_name, total_amount, status FROM orders;
    ```
-3. Log in to `https://vercel.com`, open your project (or click **Add New → Project**), and import your `rana-traders` GitHub repository.
-4. In Vercel → **Settings → Environment Variables**, verify these two variables are set:
-   - `DATABASE_URL` = your working Supabase PostgreSQL connection string from Step A
-   - `SECRET_KEY` = any long random secret text
-5. Click **Deploy**. Within ~60 seconds, Vercel gives you a live HTTPS URL (for example `https://rana-traders.vercel.app`) that works on every phone and laptop in Pakistan!
-6. From that point on, whenever you make changes and run `git push`, Vercel automatically updates the live website for you.
+   and press the **Play (▶)** button.
+
+#### Method 2: Built-In Terminal Viewer *(Zero Extra Software Needed!)*
+Right inside `d:\rana_traders`, we included a simple ready-made tool: **[db_inspector.py](file:///d:/rana_traders/db_inspector.py)**.
+1. Open PowerShell in `d:\rana_traders` and run:
+   ```powershell
+   python db_inspector.py
+   ```
+2. Choose:
+   - **`1`** — Lists all 25 tables with exact row counts.
+   - **`2`** — Type a table name (like `orders`, `items`, `item_images`, `users`) to view its rows neatly formatted in columns.
+   - **`3`** — Run any SQL command directly! Examples:
+     - View data: `SELECT item_code, item_name, price, stock_quantity FROM items;`
+     - Update data: `UPDATE items SET price = 160000 WHERE item_code = 'RES-AC-101';`
+     - Delete a test row: `DELETE FROM contact_inquiries WHERE inquiry_id = 1;`
+3. This tool automatically works on **whichever database is currently active in `.env`** (Offline SQLite OR Online Supabase)!
+
+#### Method 3: Inside VS Code
+Install the free **SQLite Viewer** extension in VS Code, then simply click `database/rana_electronics.db` in the Explorer sidebar to inspect all tables right inside your editor.
 
 ---
 
-## 8. How to Customize the Website Easily
+### B. ONLINE Database (Supabase PostgreSQL Cloud)
 
-- **Add/Edit Products, Prices, Banners, Coupons, FAQs, or WAPDA Rate**:
-  No coding needed! Just sign in at `/admin.html` and edit everything visually.
-- **Change Brand Colors or Dark Mode Colors**:
-  Open any HTML page in `public/`, look at the top of the `<style>` block inside `:root` (Light Mode) and `[data-theme="dark"]` (Dark Mode), and change `--brand: #b92321;` to any color you like.
-- **Change Showroom Address, Timings, or WhatsApp Number**:
-  Update them in `public/js/layout.js` (header, footer, WhatsApp button), `public/support.html` (showroom contact card), and `backend/config.py`.
-- **Change the RT Logo**:
-  Edit `rtLogoSvg()` inside `public/js/api.js` (and the favicon in the HTML `<head>`).
+1. Open your Supabase project dashboard in any browser:
+   `https://supabase.com/dashboard/project/hytfvvtfifoxceqgplrh`
+2. **To View & Edit Tables Visually (No SQL Required)**:
+   - Click **Table Editor** in the left sidebar.
+   - Click any table (`items`, `item_images`, `orders`, `order_items`, `payments`, `users`, `drivers`, etc.) to show live cloud records to the invigilator.
+   - **Edit a value**: Double-click any cell → type the new value → press **Enter** (saves instantly!).
+   - **Add a row**: Click the green **+ Insert → Insert row** button at the top.
+   - **Delete a row**: Tick the checkbox next to the row → click **Delete**.
+3. **To Run Live SQL Queries Online**:
+   - Click **SQL Editor** in the left sidebar → click **+ New query**.
+   - Run any query and click **Run**, for example:
+     ```sql
+     SELECT order_number, customer_name, total_amount, status, created_at
+     FROM public.orders
+     ORDER BY order_id DESC;
+     ```
+   - To make a change via SQL:
+     ```sql
+     UPDATE public.items
+     SET stock_quantity = 25
+     WHERE item_code = 'RES-AC-101';
+     ```
+   - Note: If you haven't yet run the guest-order column upgrade on Supabase directly (the Flask app also runs it automatically on first online connection), you can run these 3 lines once in Supabase SQL Editor:
+     ```sql
+     ALTER TABLE public.orders ALTER COLUMN user_id DROP NOT NULL;
+     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS customer_name VARCHAR(120) NOT NULL DEFAULT '';
+     ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS customer_email VARCHAR(120) NOT NULL DEFAULT '';
+     ```
 
 ---
 
-## 9. Quick Troubleshooting
+## 6. How to Easily Edit the Website Yourself
 
-| Problem | Easy Fix |
-| --- | --- |
-| **"Address already in use" on port 5000** | Another copy of `python run.py` is already running. Close the old PowerShell window (or visit `http://127.0.0.1:5000` directly). |
-| **Changes not showing in browser** | Hard-refresh the page with **`Ctrl + Shift + R`** so the browser reloads updated HTML/JS. |
-| **Supabase says `password authentication failed`** | Reset your database password in Supabase Settings → Database, update `DATABASE_URL` in `.env`, and restart `python run.py`. |
-| **Want to switch back to Offline mode quickly** | Clear `DATABASE_URL=` in `.env` (leave it blank) and restart `python run.py`. |
-| **Admin page redirects to Sign In** | Only `Admin` accounts can open `/admin.html`. Sign out of any customer account and sign in with `admin@ranatraders.pk` / `admin123`. |
+- **Change any text, heading, button, or layout**: Open the matching `.html` file inside `d:\rana_traders\public\` — all HTML and `<template>` cards are right there in plain HTML.
+- **Change colors or Dark Mode colors**: Edit the CSS variables at the top of `<style>` inside `:root` and `[data-theme="dark"]`.
+- **Change the RT Logo**: Search for `<span class="rt-logo">RT</span>` in the HTML files and adjust `.rt-logo` inside `<style>`.
+- **Add/edit appliances, multi-photos, banners, coupons, FAQs, or WAPDA rate**: Just sign in at `/admin.html` — zero coding needed!

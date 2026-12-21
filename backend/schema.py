@@ -127,7 +127,9 @@ def _ddl_statements():
         CREATE TABLE IF NOT EXISTS orders (
             order_id {pk},
             order_number VARCHAR(30) NOT NULL UNIQUE,
-            user_id INTEGER NOT NULL REFERENCES users(user_id),
+            user_id INTEGER NULL REFERENCES users(user_id),
+            customer_name VARCHAR(120) NOT NULL DEFAULT '',
+            customer_email VARCHAR(120) NOT NULL DEFAULT '',
             coupon_id INTEGER NULL REFERENCES coupons(coupon_id) ON DELETE SET NULL,
             subtotal {num} NOT NULL DEFAULT 0,
             discount_amount {num} NOT NULL DEFAULT 0,
@@ -295,12 +297,86 @@ def _ddl_statements():
     ]
 
 
+def _ensure_guest_order_schema():
+    """Upgrades older SQLite or PostgreSQL orders tables so guest checkout works without an account."""
+    if is_postgres():
+        try:
+            with get_connection() as conn:
+                cur = conn.cursor()
+                cur.execute("ALTER TABLE orders ALTER COLUMN user_id DROP NOT NULL")
+                cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_name VARCHAR(120) NOT NULL DEFAULT ''")
+                cur.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email VARCHAR(120) NOT NULL DEFAULT ''")
+        except Exception:
+            pass
+        return
+    try:
+        with get_connection() as conn:
+            cur = conn.cursor()
+            cols = cur.execute("PRAGMA table_info(orders)").fetchall()
+            if not cols:
+                return
+            col_map = {c[1]: c for c in cols}
+            needs_rebuild = ("customer_name" not in col_map) or (col_map.get("user_id") and col_map["user_id"][3] == 1)
+            if not needs_rebuild:
+                return
+
+            # Safely rebuild orders table in SQLite so user_id becomes nullable and guest name/email exist
+            cur.execute("PRAGMA foreign_keys = OFF")
+            cur.execute(
+                """
+                CREATE TABLE orders_new (
+                    order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    order_number VARCHAR(30) NOT NULL UNIQUE,
+                    user_id INTEGER NULL REFERENCES users(user_id),
+                    customer_name VARCHAR(120) NOT NULL DEFAULT '',
+                    customer_email VARCHAR(120) NOT NULL DEFAULT '',
+                    coupon_id INTEGER NULL REFERENCES coupons(coupon_id) ON DELETE SET NULL,
+                    subtotal REAL NOT NULL DEFAULT 0,
+                    discount_amount REAL NOT NULL DEFAULT 0,
+                    loyalty_discount REAL NOT NULL DEFAULT 0,
+                    points_redeemed INTEGER NOT NULL DEFAULT 0,
+                    points_earned INTEGER NOT NULL DEFAULT 0,
+                    total_amount REAL NOT NULL,
+                    status VARCHAR(30) NOT NULL DEFAULT 'Pending',
+                    cancel_reason VARCHAR(255) DEFAULT '',
+                    delivery_address VARCHAR(255) NOT NULL,
+                    city VARCHAR(60) DEFAULT 'KallurKot',
+                    phone VARCHAR(20) DEFAULT '',
+                    created_at VARCHAR(30) NOT NULL
+                )
+                """
+            )
+            cur.execute(
+                """
+                INSERT INTO orders_new (
+                    order_id, order_number, user_id, customer_name, customer_email, coupon_id,
+                    subtotal, discount_amount, loyalty_discount, points_redeemed, points_earned,
+                    total_amount, status, cancel_reason, delivery_address, city, phone, created_at
+                )
+                SELECT o.order_id, o.order_number, o.user_id,
+                       COALESCE(u.full_name, 'Guest Customer'),
+                       COALESCE(u.email, ''),
+                       o.coupon_id, o.subtotal, o.discount_amount, o.loyalty_discount,
+                       o.points_redeemed, o.points_earned, o.total_amount, o.status,
+                       o.cancel_reason, o.delivery_address, o.city, o.phone, o.created_at
+                FROM orders o
+                LEFT JOIN users u ON u.user_id = o.user_id
+                """
+            )
+            cur.execute("DROP TABLE orders")
+            cur.execute("ALTER TABLE orders_new RENAME TO orders")
+            cur.execute("PRAGMA foreign_keys = ON")
+    except Exception:
+        pass
+
+
 def init_db():
     """Creates all tables if missing, then seeds realistic store data once."""
     # Fast-path on serverless cold starts: if users table already exists & has data, skip DDL
     try:
         existing = query_one("SELECT COUNT(*) AS cnt FROM users")
         if existing and int(existing["cnt"]) > 0:
+            _ensure_guest_order_schema()
             return
     except Exception:
         pass
@@ -309,6 +385,8 @@ def init_db():
         cur = conn.cursor()
         for stmt in _ddl_statements():
             cur.execute(stmt)
+
+    _ensure_guest_order_schema()
 
     # Only seed when the users table is completely empty
     existing = query_one("SELECT COUNT(*) AS cnt FROM users")

@@ -418,6 +418,43 @@ def compare_products():
     return jsonify({"products": ordered, "spec_keys": spec_keys}), 200
 
 
+@catalog_bp.route("/products/by-ids", methods=["POST"])
+def products_by_ids():
+    """Returns hydrated product records for a list of item IDs (used by guest wishlist)."""
+    data = request.get_json(silent=True) or {}
+    raw_ids = data.get("ids") or []
+    ids = []
+    for x in raw_ids:
+        try:
+            n = int(x)
+            if n not in ids:
+                ids.append(n)
+        except (TypeError, ValueError):
+            pass
+    if not ids:
+        return jsonify({"products": []}), 200
+
+    placeholders = ",".join("?" for _ in ids)
+    rows = query_all(
+        f"""
+        SELECT i.*, c.category_name, c.slug AS category_slug, b.brand_name,
+               COALESCE(AVG(r.rating), 0) AS avg_rating,
+               COUNT(r.review_id) AS review_count
+        FROM items i
+        JOIN categories c ON i.category_id = c.category_id
+        JOIN brands b ON i.brand_id = b.brand_id
+        LEFT JOIN reviews r ON r.item_id = i.item_id
+        WHERE i.item_id IN ({placeholders}) AND i.status != 'Deleted'
+        GROUP BY i.item_id, c.category_name, c.slug, b.brand_name
+        """,
+        tuple(ids),
+    )
+    hydrated = _hydrate_products(rows)
+    by_id = {p["item_id"]: p for p in hydrated}
+    ordered = [by_id[i] for i in ids if i in by_id]
+    return jsonify({"products": ordered}), 200
+
+
 @catalog_bp.route("/buying-guide", methods=["POST"])
 def smart_buying_guide():
     """
