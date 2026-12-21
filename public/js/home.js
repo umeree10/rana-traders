@@ -7,12 +7,13 @@ let allFeatured = [];
 let heroIndex = 0;
 let heroTimer = null;
 
-// Runs once the homepage finishes loading: fetches banners, categories, products & brands
+// Runs once the homepage finishes loading: fetches banners, categories, products & brands in parallel with session check
 document.addEventListener("DOMContentLoaded", async function () {
-  await initStoreLayout();
+  const layoutPromise = initStoreLayout();
+  const homePromise = RES.api("/api/home");
 
   try {
-    const data = await RES.api("/api/home");
+    const data = await homePromise;
     renderHeroBanners(data.banners || []);
     renderCategories(data.categories || []);
     allFeatured = data.featured || [];
@@ -27,6 +28,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   } catch (err) {
     RES.toast("Could not load storefront data: " + err.message, "error");
   }
+
+  await layoutPromise;
+  RES.syncWishlistButtons();
 
   // Category filter pills above Popular Appliances
   const tabs = document.querySelectorAll("#featured-tabs .pill-tab");

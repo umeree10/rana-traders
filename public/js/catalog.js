@@ -1,14 +1,33 @@
 /*
  * Catalog Page Script (Pure JavaScript, Zero HTML)
- * Handles sidebar filters, mobile 3-line hamburger filter drawer,
- * URL query syncing, sorting, and rendering product cards.
+ * Loads products, filter dropdowns, and header session IN PARALLEL so appliances
+ * appear immediately without waiting on multiple sequential requests.
  */
 
+let initialUrlOverrides = null;
+
 document.addEventListener("DOMContentLoaded", async function () {
-  await initStoreLayout();
-  await populateFilterDropdowns();
-  readQueryParamsIntoForm();
-  await loadCatalog();
+  const urlParams = new URLSearchParams(window.location.search);
+  initialUrlOverrides = {
+    q: urlParams.get("q") || "",
+    category: urlParams.get("category") || "",
+    brand: urlParams.get("brand") || "",
+    sort: urlParams.get("sort") || "",
+  };
+  if (initialUrlOverrides.q) document.getElementById("f-q").value = initialUrlOverrides.q;
+  if (initialUrlOverrides.sort) document.getElementById("f-sort").value = initialUrlOverrides.sort;
+
+  // Run layout/session, filter dropdowns, and product list simultaneously!
+  const layoutPromise = initStoreLayout();
+  const dropdownsPromise = populateFilterDropdowns().then(function () {
+    readQueryParamsIntoForm();
+    initialUrlOverrides = null;
+    updateCatalogHeading();
+  });
+  const productsPromise = loadCatalog();
+
+  await Promise.all([layoutPromise, dropdownsPromise, productsPromise]);
+  RES.syncWishlistButtons();
 
   // Mobile 3-line hamburger button and slide-out filter drawer controls
   const sidebar = document.getElementById("filter-sidebar");
@@ -41,22 +60,28 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   const instantIds = ["f-category", "f-brand", "f-capacity", "f-rating", "f-instock", "f-sort"];
   instantIds.forEach(function (id) {
-    document.getElementById(id).addEventListener("change", loadCatalog);
+    document.getElementById(id).addEventListener("change", function () {
+      initialUrlOverrides = null;
+      loadCatalog();
+    });
   });
 
   document.getElementById("apply-filters-btn").addEventListener("click", function () {
+    initialUrlOverrides = null;
     loadCatalog();
     closeFilterDrawer();
   });
 
   document.getElementById("f-q").addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
+      initialUrlOverrides = null;
       loadCatalog();
       closeFilterDrawer();
     }
   });
 
   function resetAllFilters() {
+    initialUrlOverrides = null;
     document.getElementById("f-q").value = "";
     document.getElementById("f-category").value = "";
     document.getElementById("f-brand").value = "";
@@ -99,6 +124,19 @@ function readQueryParamsIntoForm() {
   if (params.get("sort")) document.getElementById("f-sort").value = params.get("sort");
 }
 
+function updateCatalogHeading() {
+  const q = document.getElementById("f-q").value.trim();
+  const catSel = document.getElementById("f-category");
+  const cat = catSel.value || (initialUrlOverrides ? initialUrlOverrides.category : "");
+  const brand = document.getElementById("f-brand").value || (initialUrlOverrides ? initialUrlOverrides.brand : "");
+  const catText = catSel.selectedOptions[0] && catSel.value
+    ? catSel.selectedOptions[0].textContent.split(" (")[0]
+    : cat.replace(/-/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  const heading = q ? 'Search Results for "' + q + '"' : brand ? brand + " Appliances" : cat ? catText : "Browse Home Appliances";
+  document.getElementById("catalog-heading").textContent = heading;
+  document.getElementById("catalog-crumb").textContent = heading;
+}
+
 // Updates the small active filter badge shown on the mobile hamburger button
 function updateActiveFilterCount(count) {
   const badge = document.getElementById("active-filter-count");
@@ -111,8 +149,8 @@ function updateActiveFilterCount(count) {
 async function loadCatalog() {
   const params = new URLSearchParams();
   const q = document.getElementById("f-q").value.trim();
-  const cat = document.getElementById("f-category").value;
-  const brand = document.getElementById("f-brand").value;
+  const cat = document.getElementById("f-category").value || (initialUrlOverrides ? initialUrlOverrides.category : "");
+  const brand = document.getElementById("f-brand").value || (initialUrlOverrides ? initialUrlOverrides.brand : "");
   const cap = document.getElementById("f-capacity").value;
   const minP = document.getElementById("f-min").value.trim();
   const maxP = document.getElementById("f-max").value.trim();
@@ -131,13 +169,7 @@ async function loadCatalog() {
   if (inStock) { params.set("in_stock", "1"); activeCount++; }
   if (sort) params.set("sort", sort);
   updateActiveFilterCount(activeCount);
-
-  const catSel = document.getElementById("f-category");
-  const catText = catSel.selectedOptions[0] ? catSel.selectedOptions[0].textContent.split(" (")[0] : "All Appliances";
-  const heading = q ? 'Search Results for "' + q + '"' : brand ? brand + " Appliances" : cat ? catText : "Browse Home Appliances";
-
-  document.getElementById("catalog-heading").textContent = heading;
-  document.getElementById("catalog-crumb").textContent = heading;
+  updateCatalogHeading();
 
   const grid = document.getElementById("catalog-grid");
   const empty = document.getElementById("catalog-empty");

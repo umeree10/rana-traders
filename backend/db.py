@@ -4,6 +4,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from contextlib import contextmanager
 
+from flask import g, has_request_context
+
 from backend.config import Config
 
 # psycopg2 is only needed when connecting to Supabase PostgreSQL online.
@@ -62,7 +64,6 @@ def _translate_placeholders(sql):
     while i < length:
         ch = sql[i]
         if ch == "'":
-            # Handle escaped single quotes ('') inside SQL literals
             if in_single_quote and i + 1 < length and sql[i + 1] == "'":
                 out.append("''")
                 i += 2
@@ -92,34 +93,59 @@ def _row_to_dict(row):
     return {k: _clean_value(v) for k, v in dict(row).items()}
 
 
-@contextmanager
-def get_connection():
-    """
-    Opens a fresh DB connection for the current operation, commits on success,
-    rolls back on error, and always closes cleanly (important on serverless Vercel).
-    """
+def _open_raw_connection():
+    """Creates a fresh SQLite or PostgreSQL connection."""
     if is_postgres():
         if psycopg2 is None:
             raise RuntimeError(
                 "DATABASE_URL is set for PostgreSQL, but psycopg2-binary is not installed. "
                 "Run: pip install psycopg2-binary"
             )
-        conn = psycopg2.connect(_normalize_pg_url(Config.DATABASE_URL), connect_timeout=8)
+        return psycopg2.connect(_normalize_pg_url(Config.DATABASE_URL), connect_timeout=8)
+
+    db_dir = os.path.dirname(Config.SQLITE_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(Config.SQLITE_PATH, timeout=15)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def close_request_connection(exception=None):
+    """Closes the per-request shared DB connection cleanly when a Flask request ends."""
+    conn = g.pop("_db_conn", None)
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+@contextmanager
+def get_connection():
+    """
+    Reuses a single DB connection across all queries inside one HTTP request
+    (dramatically faster on Supabase PostgreSQL: 1 handshake instead of 8!).
+    Outside an HTTP request (e.g. startup/CLI scripts), opens & closes cleanly.
+    """
+    if has_request_context():
+        conn = g.get("_db_conn")
+        # Re-open if missing or if Postgres connection was dropped
+        if conn is None or (is_postgres() and getattr(conn, "closed", 0) != 0):
+            conn = _open_raw_connection()
+            g._db_conn = conn
         try:
             yield conn
             conn.commit()
         except Exception:
-            conn.rollback()
+            try:
+                conn.rollback()
+            except Exception:
+                pass
             raise
-        finally:
-            conn.close()
     else:
-        db_dir = os.path.dirname(Config.SQLITE_PATH)
-        if db_dir:
-            os.makedirs(db_dir, exist_ok=True)
-        conn = sqlite3.connect(Config.SQLITE_PATH, timeout=15)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
+        conn = _open_raw_connection()
         try:
             yield conn
             conn.commit()

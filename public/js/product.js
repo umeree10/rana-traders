@@ -10,8 +10,6 @@ let selectedQty = 1;
 let selectedRating = 5;
 
 document.addEventListener("DOMContentLoaded", async function () {
-  await initStoreLayout();
-
   const id = new URLSearchParams(window.location.search).get("id");
   if (!id) {
     window.location.href = "/catalog.html";
@@ -19,7 +17,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   bindStaticEvents();
-  await loadProductPage(id);
+  // Load header session and product data in parallel instead of waiting one after another
+  const layoutPromise = initStoreLayout();
+  await loadProductPage(id, layoutPromise);
 });
 
 // Wires up quantity +/- buttons, Add to Cart, Wishlist, Compare, Review form & Price Alert modal
@@ -98,13 +98,14 @@ function bindStaticEvents() {
 }
 
 // Fetches one appliance by ID and fills the gallery, specs, estimator, reviews & related items
-async function loadProductPage(id) {
+async function loadProductPage(id, layoutPromise) {
   const loading = document.getElementById("product-loading");
   const notFound = document.getElementById("product-not-found");
   const content = document.getElementById("product-content");
 
   try {
     const data = await RES.api("/api/products/" + id);
+    if (layoutPromise) await layoutPromise;
     currentProduct = data.product;
     currentTariff = Number(data.tariff_rate || 48.5);
     selectedQty = 1;

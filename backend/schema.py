@@ -372,11 +372,12 @@ def _ensure_guest_order_schema():
 
 def init_db():
     """Creates all tables if missing, then seeds realistic store data once."""
-    # Fast-path on serverless cold starts: if users table already exists & has data, skip DDL
+    # Fast-path on serverless cold starts: 1 lightweight query confirms tables & data exist
     try:
         existing = query_one("SELECT COUNT(*) AS cnt FROM users")
         if existing and int(existing["cnt"]) > 0:
-            _ensure_guest_order_schema()
+            if not is_postgres():
+                _ensure_guest_order_schema()
             return
     except Exception:
         pass

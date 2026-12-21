@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 from backend.config import Config
+from backend.db import close_request_connection
 from backend.schema import init_db
 from backend.routes.auth_routes import auth_bp
 from backend.routes.catalog_routes import catalog_bp
@@ -12,6 +13,16 @@ from backend.routes.support_routes import support_bp
 from backend.routes.admin_routes import admin_bp
 
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
+
+# Public read-only catalog endpoints safe to cache briefly on Vercel's Edge CDN
+PUBLIC_CACHEABLE_PATHS = {
+    "/api/home",
+    "/api/products",
+    "/api/categories",
+    "/api/brands",
+    "/api/tariff",
+    "/api/faqs",
+}
 
 
 def create_app():
@@ -22,6 +33,9 @@ def create_app():
 
     CORS(app, supports_credentials=True)
 
+    # Always close the shared per-request DB connection cleanly when a request finishes
+    app.teardown_appcontext(close_request_connection)
+
     # Make sure all 3NF tables exist and starter data is seeded on first boot
     init_db()
 
@@ -31,6 +45,13 @@ def create_app():
     app.register_blueprint(shop_bp)
     app.register_blueprint(support_bp)
     app.register_blueprint(admin_bp)
+
+    @app.after_request
+    def apply_cache_headers(response):
+        if request.method == "GET" and response.status_code == 200:
+            if request.path in PUBLIC_CACHEABLE_PATHS:
+                response.headers["Cache-Control"] = "public, max-age=15, s-maxage=60, stale-while-revalidate=300"
+        return response
 
     @app.route("/api/health", methods=["GET"])
     def health():
